@@ -150,8 +150,8 @@
     border-bottom: 10px solid #1e293b;
     display: flex;
     align-items: center;
-    justify-content: space-around;
-    padding: 0 36px;
+    justify-content: space-evenly;
+    padding: 0;
     overflow: hidden;
   }
   .wall-base-wrap img {
@@ -164,33 +164,35 @@
   .wall-left  { left: -2000px; width: 4000px; transform: translate3d(-1140px, 0, 0) rotateY(90deg); }
   .wall-right { left: -2000px; width: 4000px; transform: translate3d(1140px, 0, 0) rotateY(-90deg); }
 
-  .wall-banner {
+  .wall-banner-wrap {
     position: absolute;
-    left: 50%;
-    top: 26px;
-    transform: translateX(-50%);
-    padding: 16px 52px 18px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.96);
-    color: #0f172a;
+    left: 0;
+    right: 0;
+    top: 18px;
+    height: 74px;
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 3px solid #2563eb;
+    border-bottom: 1.5px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    overflow: hidden;
+  }
+  .wall-banner-item {
     font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-    font-size: 36px;
+    font-size: 30px;
     font-weight: 800;
     letter-spacing: -0.025em;
+    color: #0f172a;
     white-space: nowrap;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(15, 23, 42, 0.08);
   }
-  .wall-banner::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 8px;
-    transform: translateX(-50%);
-    width: 120px;
-    height: 3px;
+  .wall-banner-dot {
+    width: 8px;
+    height: 8px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #2563eb, #0ea5e9);
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    flex: none;
   }
 
   /* White 3-step Pedestal at Center Front Wall */
@@ -471,6 +473,14 @@ function stopAutoScroll() {
   }
 }
 
+function makeBannerWrap(pairs) {
+  const items = [];
+  for (let k = 0; k < pairs; k++) {
+    items.push('<span class="wall-banner-item">제1회 전국 대학생 AI 재무설계 콘테스트</span><span class="wall-banner-dot"></span><span class="wall-banner-item">AFPK 영 플래너 챌린지 2026</span><span class="wall-banner-dot"></span>');
+  }
+  return `<div class="wall-banner-wrap">${items.join('')}</div>`;
+}
+
 function makeLogoWrap(pairs) {
   const items = [];
   for (let k = 0; k < pairs; k++) {
@@ -496,18 +506,10 @@ function buildGalleryAll18(shuffle = false) {
         <img src="logo_afpk.png" alt="AFPK">
       </div>
     </div>
-    <div class="gallery-wall wall-front"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div>${makeLogoWrap(4)}</div>
-    <div class="gallery-wall wall-back"><div class="wall-banner">AFPK 영 플래너 챌린지 2026</div>${makeLogoWrap(4)}</div>
-    <div class="gallery-wall wall-left">
-      <div class="wall-banner" style="left:25%;">제1회 전국 대학생 AI 재무설계 콘테스트</div>
-      <div class="wall-banner" style="left:75%;">AFPK 영 플래너 챌린지 2026</div>
-      ${makeLogoWrap(7)}
-    </div>
-    <div class="gallery-wall wall-right">
-      <div class="wall-banner" style="left:25%;">AFPK 영 플래너 챌린지 2026</div>
-      <div class="wall-banner" style="left:75%;">제1회 전국 대학생 AI 재무설계 콘테스트</div>
-      ${makeLogoWrap(7)}
-    </div>
+    <div class="gallery-wall wall-front">${makeBannerWrap(2)}${makeLogoWrap(6)}</div>
+    <div class="gallery-wall wall-back">${makeBannerWrap(2)}${makeLogoWrap(6)}</div>
+    <div class="gallery-wall wall-left">${makeBannerWrap(3)}${makeLogoWrap(10)}</div>
+    <div class="gallery-wall wall-right">${makeBannerWrap(3)}${makeLogoWrap(10)}</div>
     <div class="art-slot" style="transform:translate3d(-1116px, -10px, 0px) rotateY(90deg)">
       <div class="frame-box" style="cursor:default;">
         <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
