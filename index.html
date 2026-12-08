@@ -114,9 +114,9 @@
     top: -380px;
     height: 760px;
     background:
-      radial-gradient(ellipse 26% 32% at 24% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
-      radial-gradient(ellipse 26% 32% at 50% 34%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
-      radial-gradient(ellipse 26% 32% at 76% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(ellipse 22% 32% at 20% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(ellipse 22% 32% at 50% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(ellipse 22% 32% at 80% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
       linear-gradient(180deg, #dcdfe5 0%, #f5f6f8 30%, #eceef2 86%, #d0d4dc 100%);
     border-bottom: 14px solid #272a30;
     pointer-events: none;
@@ -184,10 +184,10 @@
   }
   .frame-box {
     position: absolute;
-    left: -320px;
-    top: -225px;
-    width: 640px;
-    height: 410px;
+    left: -240px;
+    top: -165px;
+    width: 480px;
+    height: 320px;
     padding: 12px;
     background: #ffffff;
     border: 4px solid #3f444e;
@@ -209,12 +209,12 @@
     border: 1px solid rgba(15, 23, 42, 0.14);
   }
 
-  /* Live Webpage Iframe (1216x760 scaled 0.5x to fit 608x380 cleanly) */
+  /* Live Webpage Iframe (1120x720 scaled 0.4x to fit 448x288 cleanly) */
   .live-iframe {
-    width: 1216px;
-    height: 760px;
+    width: 1120px;
+    height: 720px;
     border: 0;
-    transform: scale(0.5);
+    transform: scale(0.4);
     transform-origin: 0 0;
     display: block;
     background: #fff;
@@ -309,7 +309,7 @@
     <button type="button" class="btn" id="prevBtn">◀ 이전</button>
     <button type="button" class="btn" id="nextBtn">▶ 다음</button>
     <button type="button" class="btn on" id="autoBtn">⏸ 자동 관람 중</button>
-    <button type="button" class="btn" id="rerollBtn">🔀 랜덤 6편</button>
+    <button type="button" class="btn" id="rerollBtn">🔀 랜덤 9편</button>
   </div>
 </header>
 
@@ -323,17 +323,20 @@ const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김
 const BASE_S = '자료/화면 자료/';
 const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
 
-// 3-Walled Gallery: 2 frames on Left wall, 2 on Front wall, 2 on Right wall (total 6)
+// 3-Walled Gallery: 3 frames on Left wall, 3 on Front wall, 3 on Right wall (total 9)
 const WALL_SLOTS = [
-  { x: -876, y: -15, z: 320,  wallRot: 90,  label: '좌측 벽 1' },
-  { x: -876, y: -15, z: -320, wallRot: 90,  label: '좌측 벽 2' },
-  { x: -450, y: -15, z: -776, wallRot: 0,   label: '정면 벽 1' },
-  { x: 450,  y: -15, z: -776, wallRot: 0,   label: '정면 벽 2' },
-  { x: 876,  y: -15, z: -320, wallRot: -90, label: '우측 벽 1' },
-  { x: 876,  y: -15, z: 320,  wallRot: -90, label: '우측 벽 2' }
+  { x: -876, y: -20, z: 520,  wallRot: 90,  label: '좌측 벽 1' },
+  { x: -876, y: -20, z: 0,    wallRot: 90,  label: '좌측 벽 2' },
+  { x: -876, y: -20, z: -520, wallRot: 90,  label: '좌측 벽 3' },
+  { x: -560, y: -20, z: -776, wallRot: 0,   label: '정면 벽 1' },
+  { x: 0,    y: -20, z: -776, wallRot: 0,   label: '정면 벽 2' },
+  { x: 560,  y: -20, z: -776, wallRot: 0,   label: '정면 벽 3' },
+  { x: 876,  y: -20, z: -520, wallRot: -90, label: '우측 벽 1' },
+  { x: 876,  y: -20, z: 0,    wallRot: -90, label: '우측 벽 2' },
+  { x: 876,  y: -20, z: 520,  wallRot: -90, label: '우측 벽 3' }
 ];
-const VIEW_DIST = 560;
-const REST_ZOOM = 1.12;
+const VIEW_DIST = 440;
+const REST_ZOOM = 1.15;
 const WALK_ZOOM = 0.72;
 
 let picked = [];
@@ -373,10 +376,13 @@ function stopAutoScroll() {
   if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
 }
 
-function pickRandomSix() {
+function pickRandomNine() {
   stopAutoScroll();
-  const pool = ALL_WORKS.slice().sort(() => Math.random() - 0.5);
-  picked = pool.slice(0, 6).map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
+  const htmlWorks = ALL_WORKS.filter(w => Boolean(w.html));
+  const mustInclude = htmlWorks.find(w => w.n === '088' || w.team === '첫걸음');
+  const others = htmlWorks.filter(w => w !== mustInclude).sort(() => Math.random() - 0.5).slice(0, mustInclude ? 8 : 9);
+  const selected = (mustInclude ? [mustInclude, ...others] : others).sort(() => Math.random() - 0.5);
+  picked = selected.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
 
   const roomHtml = `
     <div class="room-ceiling"></div>
@@ -464,7 +470,7 @@ function startSlowScroll(slotIdx) {
   const maxScroll = targetEl ? Math.min(2600, Math.max(0, targetEl.scrollHeight - targetEl.clientHeight)) : 0;
   const scrollDur = maxScroll > 40 ? Math.min(15000, Math.max(7200, maxScroll * 8.4)) : 6400;
 
-  $('#tourPill').textContent = `${slotIdx + 1}/6 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
+  $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
 
   const t0 = performance.now();
   function step(now) {
@@ -607,7 +613,7 @@ $('#world').addEventListener('click', e => {
 
 $('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
 $('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
-$('#rerollBtn').addEventListener('click', () => pickRandomSix());
+$('#rerollBtn').addEventListener('click', () => pickRandomNine());
 $('#autoBtn').addEventListener('click', () => {
   autoPlay = !autoPlay;
   $('#autoBtn').classList.toggle('on', autoPlay);
@@ -616,7 +622,7 @@ $('#autoBtn').addEventListener('click', () => {
   else if (!autoPlay) stopAutoScroll();
 });
 
-pickRandomSix();
+pickRandomNine();
 </script>
 </body>
 </html>
