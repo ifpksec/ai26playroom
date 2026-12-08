@@ -346,6 +346,8 @@ let camAnim = null;
 let scrollRaf = null;
 let pauseTimer = null;
 let scenarioTimers = [];
+let remainingWorks = [];
+const PLAYABLE_WORKS = ALL_WORKS.filter(w => w.has);
 
 const curCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
 const tgtCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
@@ -381,17 +383,24 @@ function stopAutoScroll() {
   }
 }
 
-function pickRandomNine() {
+function pickNextNine(resetPool = false) {
   stopAutoScroll();
-  const htmlWorks = ALL_WORKS.filter(w => Boolean(w.html));
-  const mustIds = new Set(['088', '055', '080', '416']); // 첫걸음, 안석환, 손민규, 돈워리어
-  const mustInclude = htmlWorks.filter(w => mustIds.has(w.n));
-  const others = htmlWorks
-    .filter(w => !mustIds.has(w.n))
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 9 - mustInclude.length);
-  const selected = [...mustInclude, ...others].sort(() => Math.random() - 0.5);
-  picked = selected.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
+  if (resetPool || remainingWorks.length === 0) {
+    const mustIds = new Set(['088', '055', '080', '416']);
+    const mustInclude = PLAYABLE_WORKS.filter(w => mustIds.has(w.n));
+    const others = PLAYABLE_WORKS.filter(w => !mustIds.has(w.n)).sort(() => Math.random() - 0.5);
+    const round1 = [...mustInclude, ...others.slice(0, 9 - mustInclude.length)].sort(() => Math.random() - 0.5);
+    remainingWorks = others.slice(9 - mustInclude.length); // 나머지 8작품
+    picked = round1.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
+  } else {
+    const take = remainingWorks.splice(0, 9);
+    if (take.length < 9) {
+      const used = new Set(take.map(w => w.n));
+      const pad = PLAYABLE_WORKS.filter(w => !used.has(w.n)).sort(() => Math.random() - 0.5).slice(0, 9 - take.length);
+      take.push(...pad);
+    }
+    picked = take.sort(() => Math.random() - 0.5).map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
+  }
 
   const roomHtml = `
     <div class="room-ceiling"></div>
@@ -509,50 +518,48 @@ function runFirstStepScenarios(slotIdx, iframe) {
       goHome(doc);
     }
 
-    let t = 900;
+    let t = 550;
     const step = (delay, fn) => { t += delay; schedule(t, () => fn(getDoc())); };
 
-    // 시나리오 1: ① 머니 퀘스트
+    // 시나리오 1: ① 머니 퀘스트 (빠른 구동 시연)
     step(0, d => {
-      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 1/3: 머니 퀘스트]`;
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [1/3: 머니 퀘스트]`;
       clickSel(d, '.mcard[data-go="1"]');
     });
-    step(1600, d => clickSel(d, '.cc[data-i="1"]'));
-    step(1200, d => clickSel(d, '#go'));
-    step(1700, d => clickSel(d, '#bnext'));
-    step(1400, d => clickSel(d, '.stp button[data-s="4"]'));
-    step(1400, d => clickSel(d, '#bnext'));
-    step(1800, d => clickSel(d, '#next'));
-    step(2000, d => clickSel(d, '.ch[data-k="0"]'));
-    step(2600, d => goHome(d));
+    step(850, d => clickSel(d, '#go'));
+    step(850, d => clickSel(d, '.stp button[data-s="4"]'));
+    step(750, d => clickSel(d, '#bnext'));
+    step(850, d => clickSel(d, '#next'));
+    step(950, d => clickSel(d, '.ch[data-k="0"]'));
+    step(1200, d => goHome(d));
 
     // 시나리오 2: ② 첫걸음 탐정단
-    step(1500, d => {
-      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 2/3: 첫걸음 탐정단]`;
+    step(750, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [2/3: 첫걸음 탐정단]`;
       clickSel(d, '.mcard[data-go="2"]');
     });
-    step(1600, d => clickSel(d, '#p2go'));
-    step(1500, d => clickSel(d, '.folder[data-i="0"]'));
-    step(1600, d => {
+    step(800, d => clickSel(d, '#p2go'));
+    step(750, d => clickSel(d, '.folder[data-i="0"]'));
+    step(800, d => {
       const conds = d ? [...d.querySelectorAll('.cond')] : [];
-      conds.forEach((btn, ci) => schedule(ci * 900, () => btn.click()));
+      conds.forEach((btn, ci) => schedule(ci * 380, () => btn.click()));
     });
-    step(3600, d => clickSel(d, '.jbtn[data-v="check"]'));
-    step(2600, d => goHome(d));
+    step(1450, d => clickSel(d, '.jbtn[data-v="check"]'));
+    step(1150, d => goHome(d));
 
     // 시나리오 3: ③ 수사 자료실
-    step(1500, d => {
-      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 3/3: 수사 자료실]`;
+    step(750, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [3/3: 수사 자료실]`;
       clickSel(d, '.mcard[data-go="3"]');
     });
-    step(1600, d => clickSel(d, '.chip[data-c="⭐ A씨 맞춤"]'));
-    step(1500, d => clickSel(d, '.doc-h'));
-    step(1400, () => {
+    step(800, d => clickSel(d, '.chip[data-c="⭐ A씨 맞춤"]'));
+    step(750, d => clickSel(d, '.doc-h'));
+    step(700, () => {
       const w = iframe.contentWindow;
-      if (w) w.scrollTo({ top: 320, behavior: 'smooth' });
+      if (w) w.scrollTo({ top: 280, behavior: 'smooth' });
     });
-    step(2400, () => {
-      if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
+    step(1100, () => {
+      if (autoPlay && idx === slotIdx) advanceNext();
     });
   };
 
@@ -605,7 +612,7 @@ function runDonWorryScenarios(slotIdx, iframe) {
     }
     smoothScrollWin(win, 0);
 
-    let t = 1400;
+    let t = 850;
     const step = (delay, fn) => { t += delay; schedule(t, () => fn(getDoc(), iframe.contentWindow)); };
 
     // 1) 로그인 (예시 부부 사례로 바로 체험하기) -> 주간 점검
@@ -613,21 +620,21 @@ function runDonWorryScenarios(slotIdx, iframe) {
       $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [1/3: 로그인 · 주간 점검]`;
       clickSel(d, '#lgDemo');
     });
-    step(1600, (d, w) => smoothScrollWin(w, 340));
-    step(2200, (d, w) => {
+    step(1050, (d, w) => smoothScrollWin(w, 340));
+    step(1300, (d, w) => {
       $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [2/3: 일정·목표]`;
       clickSel(d, '#steps button[data-v="cal"]');
       smoothScrollWin(w, 0);
     });
-    step(1600, (d, w) => smoothScrollWin(w, 360));
-    step(2200, (d, w) => {
+    step(1050, (d, w) => smoothScrollWin(w, 360));
+    step(1300, (d, w) => {
       $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [3/3: 설계안]`;
       clickSel(d, '#steps button[data-v="plan"]');
       smoothScrollWin(w, 0);
     });
-    step(1600, (d, w) => smoothScrollWin(w, 420));
-    step(2400, () => {
-      if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
+    step(1050, (d, w) => smoothScrollWin(w, 420));
+    step(1400, () => {
+      if (autoPlay && idx === slotIdx) advanceNext();
     });
   };
 
@@ -663,7 +670,7 @@ function startSlowScroll(slotIdx) {
   if (targetEl) targetEl.scrollTop = 0;
 
   const maxScroll = targetEl ? Math.min(2600, Math.max(0, targetEl.scrollHeight - targetEl.clientHeight)) : 0;
-  const scrollDur = maxScroll > 40 ? Math.min(7500, Math.max(3600, maxScroll * 4.2)) : 3200;
+  const scrollDur = maxScroll > 40 ? Math.min(5800, Math.max(2600, maxScroll * 3.0)) : 2400;
 
   $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
 
@@ -678,11 +685,19 @@ function startSlowScroll(slotIdx) {
       scrollRaf = requestAnimationFrame(step);
     } else {
       pauseTimer = setTimeout(() => {
-        if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
-      }, 950);
+        if (autoPlay && idx === slotIdx) advanceNext();
+      }, 650);
     }
   }
   scrollRaf = requestAnimationFrame(step);
+}
+
+function advanceNext() {
+  if (idx + 1 < picked.length) {
+    goToSlot(idx + 1);
+  } else {
+    pickNextNine(false);
+  }
 }
 
 function goToSlot(nextIdx) {
@@ -700,7 +715,7 @@ function goToSlot(nextIdx) {
   tgtCam.x = endX; tgtCam.y = endY; tgtCam.z = endZ; tgtCam.yaw = endYaw; tgtCam.pitch = 0; tgtCam.zoom = REST_ZOOM;
 
   const dist = Math.hypot(endX - curCam.x, endZ - curCam.z);
-  const dur = Math.min(3400, Math.max(1900, 1400 + dist * 1.1));
+  const dur = Math.min(2300, Math.max(1300, 950 + dist * 0.85));
   camAnim = {
     startTime: performance.now(),
     dur,
@@ -812,7 +827,7 @@ $('#world').addEventListener('click', e => {
 
 $('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
 $('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
-$('#rerollBtn').addEventListener('click', () => pickRandomNine());
+$('#rerollBtn').addEventListener('click', () => pickNextNine(true));
 $('#autoBtn').addEventListener('click', () => {
   autoPlay = !autoPlay;
   $('#autoBtn').classList.toggle('on', autoPlay);
@@ -821,7 +836,7 @@ $('#autoBtn').addEventListener('click', () => {
   else if (!autoPlay) stopAutoScroll();
 });
 
-pickRandomNine();
+pickNextNine(true);
 </script>
 </body>
 </html>
