@@ -217,6 +217,19 @@
     display: block;
     background: #fff;
   }
+  .ext-scroll {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #fff;
+  }
+  .ext-inner {
+    width: 448px;
+    height: 960px;
+    position: relative;
+    overflow: hidden;
+  }
   .img-scroll {
     width: 100%;
     height: 100%;
@@ -417,7 +430,9 @@ function buildGalleryAll18(shuffle = false) {
     const rb = RB_CLS[w.award] || 'rb-a4';
     const who = w.team ? `${w.team} (${w.rep})` : w.rep;
     let body = '';
-    if (w.html) {
+    if (w.n === '129') {
+      body = `<div class="ext-scroll" data-slot-ext="${i}"><div class="ext-inner"><iframe class="live-iframe" data-slot-frame="${i}" src="https://afterfolio.vercel.app/main" style="height:2400px" loading="lazy"></iframe></div></div>`;
+    } else if (w.html) {
       body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="${w.n === '088' || w.n === '416' ? 'eager' : 'lazy'}"></iframe>`;
     } else if (w.imgs && w.imgs.length) {
       body = `<div class="img-scroll" data-slot-scroll="${i}">${w.imgs.map(p => `<img src="${encP(BASE_S + p)}" alt="" loading="lazy">`).join('')}</div>`;
@@ -625,6 +640,57 @@ function runDonWorryScenarios(slotIdx, iframe) {
   }
 }
 
+function runPharosScenario(slotIdx, iframe, extBox) {
+  const schedule = (ms, fn) => {
+    const id = setTimeout(() => {
+      if (!autoPlay || idx !== slotIdx) return;
+      fn();
+    }, ms);
+    scenarioTimers.push(id);
+  };
+
+  if (extBox) extBox.scrollTop = 0;
+  if (iframe && iframe.src !== 'https://afterfolio.vercel.app/main') {
+    iframe.src = 'https://afterfolio.vercel.app/main';
+  }
+  $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · PHAROS [메인 → 예시 보기]`;
+
+  const scrollExample = () => {
+    if (!autoPlay || idx !== slotIdx) return;
+    $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · PHAROS [권 부장 부부 예시 보기]`;
+    const maxScroll = extBox ? Math.max(0, extBox.scrollHeight - extBox.clientHeight) : 0;
+    const scrollDur = 4500;
+    const t0 = performance.now();
+    function step(now) {
+      if (!autoPlay || idx !== slotIdx) return;
+      const p = Math.min(1, (now - t0) / scrollDur);
+      if (extBox && maxScroll > 20) {
+        extBox.scrollTop = maxScroll * easeInOutSine(p);
+      }
+      if (p < 1) {
+        scrollRaf = requestAnimationFrame(step);
+      } else {
+        pauseTimer = setTimeout(() => {
+          if (autoPlay && idx === slotIdx) advanceNext();
+        }, 650);
+      }
+    }
+    scrollRaf = requestAnimationFrame(step);
+  };
+
+  schedule(1100, () => {
+    let started = false;
+    const onReady = () => {
+      if (started) return;
+      started = true;
+      schedule(1200, scrollExample);
+    };
+    iframe.addEventListener('load', onReady, { once: true });
+    iframe.src = 'https://afterfolio.vercel.app/dashboard/example';
+    schedule(3000, onReady);
+  });
+}
+
 function startSlowScroll(slotIdx) {
   stopAutoScroll();
   if (!autoPlay) return;
@@ -633,6 +699,12 @@ function startSlowScroll(slotIdx) {
 
   const iframe = document.querySelector(`iframe[data-slot-frame="${slotIdx}"]`);
   const imgBox = document.querySelector(`[data-slot-scroll="${slotIdx}"]`);
+  const extBox = document.querySelector(`[data-slot-ext="${slotIdx}"]`);
+
+  if (s.w.n === '129' && iframe && extBox) {
+    runPharosScenario(slotIdx, iframe, extBox);
+    return;
+  }
 
   if ((s.w.n === '088' || s.w.team === '첫걸음') && iframe) {
     runFirstStepScenarios(slotIdx, iframe);
