@@ -345,6 +345,7 @@ let autoPlay = true;
 let camAnim = null;
 let scrollRaf = null;
 let pauseTimer = null;
+let scenarioTimers = [];
 
 const curCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
 const tgtCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
@@ -374,6 +375,10 @@ function makePedestalCube(cx, cz, w, h, d) {
 function stopAutoScroll() {
   if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; }
   if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+  if (scenarioTimers.length) {
+    scenarioTimers.forEach(t => clearTimeout(t));
+    scenarioTimers = [];
+  }
 }
 
 function pickRandomNine() {
@@ -409,7 +414,7 @@ function pickRandomNine() {
     const who = w.team ? `${w.team} (${w.rep})` : w.rep;
     let body = '';
     if (w.html) {
-      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="lazy"></iframe>`;
+      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="${w.n === '088' ? 'eager' : 'lazy'}"></iframe>`;
     } else if (w.imgs && w.imgs.length) {
       body = `<div class="img-scroll" data-slot-scroll="${i}">${w.imgs.map(p => `<img src="${encP(BASE_S + p)}" alt="" loading="lazy">`).join('')}</div>`;
     } else if (w.pdf) {
@@ -455,6 +460,101 @@ function findScrollableInIframe(iframe) {
   }
 }
 
+function runFirstStepScenarios(slotIdx, iframe) {
+  const schedule = (ms, fn) => {
+    const id = setTimeout(() => {
+      if (!autoPlay || idx !== slotIdx) return;
+      fn();
+    }, ms);
+    scenarioTimers.push(id);
+  };
+
+  const getDoc = () => {
+    try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
+  };
+  const clickSel = (doc, sel) => {
+    const el = doc && doc.querySelector(sel);
+    if (el && !el.disabled) { el.click(); return true; }
+    return false;
+  };
+  const goHome = doc => {
+    if (!doc) return;
+    if (doc.querySelector('.mcard')) return;
+    if (clickSel(doc, '[data-home]')) {
+      schedule(220, () => clickSel(getDoc(), '#leave-yes'));
+    } else {
+      clickSel(doc, '#tohome');
+    }
+  };
+
+  const start = () => {
+    const doc = getDoc();
+    const win = iframe.contentWindow;
+    if (!doc || !doc.body) return;
+    if (win && typeof win.reset === 'function' && typeof win.home === 'function') {
+      win.reset();
+      win.home();
+    } else {
+      goHome(doc);
+    }
+
+    let t = 900;
+    const step = (delay, fn) => { t += delay; schedule(t, () => fn(getDoc())); };
+
+    // 시나리오 1: ① 머니 퀘스트
+    step(0, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 1/3: 머니 퀘스트]`;
+      clickSel(d, '.mcard[data-go="1"]');
+    });
+    step(1600, d => clickSel(d, '.cc[data-i="1"]'));
+    step(1200, d => clickSel(d, '#go'));
+    step(1700, d => clickSel(d, '#bnext'));
+    step(1400, d => clickSel(d, '.stp button[data-s="4"]'));
+    step(1400, d => clickSel(d, '#bnext'));
+    step(1800, d => clickSel(d, '#next'));
+    step(2000, d => clickSel(d, '.ch[data-k="0"]'));
+    step(2600, d => goHome(d));
+
+    // 시나리오 2: ② 첫걸음 탐정단
+    step(1500, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 2/3: 첫걸음 탐정단]`;
+      clickSel(d, '.mcard[data-go="2"]');
+    });
+    step(1600, d => clickSel(d, '#p2go'));
+    step(1500, d => clickSel(d, '.folder[data-i="0"]'));
+    step(1600, d => {
+      const conds = d ? [...d.querySelectorAll('.cond')] : [];
+      conds.forEach((btn, ci) => schedule(ci * 900, () => btn.click()));
+    });
+    step(3600, d => clickSel(d, '.jbtn[data-v="check"]'));
+    step(2600, d => goHome(d));
+
+    // 시나리오 3: ③ 수사 자료실
+    step(1500, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 첫걸음 [시나리오 3/3: 수사 자료실]`;
+      clickSel(d, '.mcard[data-go="3"]');
+    });
+    step(1600, d => clickSel(d, '.chip[data-c="⭐ A씨 맞춤"]'));
+    step(1500, d => clickSel(d, '.doc-h'));
+    step(1400, () => {
+      const w = iframe.contentWindow;
+      if (w) w.scrollTo({ top: 320, behavior: 'smooth' });
+    });
+    step(2400, () => {
+      if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
+    });
+  };
+
+  const doc = getDoc();
+  if (doc && doc.readyState === 'complete' && doc.querySelector('.mcard, #stage')) {
+    start();
+  } else {
+    iframe.addEventListener('load', () => {
+      if (autoPlay && idx === slotIdx) start();
+    }, { once: true });
+  }
+}
+
 function startSlowScroll(slotIdx) {
   stopAutoScroll();
   if (!autoPlay) return;
@@ -463,6 +563,11 @@ function startSlowScroll(slotIdx) {
 
   const iframe = document.querySelector(`iframe[data-slot-frame="${slotIdx}"]`);
   const imgBox = document.querySelector(`[data-slot-scroll="${slotIdx}"]`);
+
+  if ((s.w.n === '088' || s.w.team === '첫걸음') && iframe) {
+    runFirstStepScenarios(slotIdx, iframe);
+    return;
+  }
 
   let targetEl = imgBox || (iframe ? findScrollableInIframe(iframe) : null);
   if (targetEl) targetEl.scrollTop = 0;
