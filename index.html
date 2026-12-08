@@ -436,6 +436,7 @@ let idx = 0;
 let autoPlay = true;
 let camAnim = null;
 let flybyAnim = null;
+let loopCount = 0;
 let scrollRaf = null;
 let pauseTimer = null;
 let scenarioTimers = [];
@@ -570,15 +571,13 @@ function buildGalleryAll18(shuffle = false) {
   }).join('');
 
   $('#world').innerHTML = `${roomHtml}${slotsHtml}`;
-  startOpeningFlyby();
+  loopCount = 0;
+  startOpeningFlyby(0);
 }
 
-function startOpeningFlyby() {
-  stopAutoScroll();
-  camAnim = null;
-  curCam.x = 0; curCam.y = -95; curCam.z = 1350; curCam.yaw = 0; curCam.pitch = 6; curCam.zoom = 0.60;
-  flybyAnim = {
-    startTime: performance.now(),
+const FLYBY_MODES = [
+  {
+    name: '드론 파노라마',
     dur: 7200,
     pts: [
       { t: 0.00, x: 0,    y: -95, z: 1350,  yaw: 0,   pitch: 6, zoom: 0.60 },
@@ -587,10 +586,56 @@ function startOpeningFlyby() {
       { t: 0.75, x: 320,  y: -85, z: 1050,  yaw: 270, pitch: 4, zoom: 0.64 },
       { t: 1.00, x: 0,    y: -10, z: 1350,  yaw: 300, pitch: 0, zoom: WALK_ZOOM }
     ]
+  },
+  {
+    name: '천장 스카이뷰',
+    dur: 7400,
+    pts: [
+      { t: 0.00, x: 0,    y: -185, z: 1450,  yaw: 0,   pitch: 15, zoom: 0.56 },
+      { t: 0.30, x: 0,    y: -185, z: -1100, yaw: 30,  pitch: 15, zoom: 0.58 },
+      { t: 0.55, x: 260,  y: -175, z: -1250, yaw: 180, pitch: 14, zoom: 0.58 },
+      { t: 0.80, x: -240, y: -155, z: 1050,  yaw: 265, pitch: 11, zoom: 0.62 },
+      { t: 1.00, x: 0,    y: -10,  z: 1350,  yaw: 300, pitch: 0,  zoom: WALK_ZOOM }
+    ]
+  },
+  {
+    name: '역방향 로우앵글',
+    dur: 7200,
+    pts: [
+      { t: 0.00, x: 0,    y: 45,  z: 1350,  yaw: 0,    pitch: -6, zoom: 0.64 },
+      { t: 0.25, x: 320,  y: 45,  z: 1000,  yaw: -75,  pitch: -6, zoom: 0.65 },
+      { t: 0.50, x: 0,    y: 40,  z: -1250, yaw: -180, pitch: -5, zoom: 0.63 },
+      { t: 0.75, x: -320, y: 35,  z: -1000, yaw: -270, pitch: -4, zoom: 0.66 },
+      { t: 1.00, x: 0,    y: -10, z: 1350,  yaw: -415, pitch: 0,  zoom: WALK_ZOOM }
+    ]
+  },
+  {
+    name: 'S자 갤러리 워크',
+    dur: 7400,
+    pts: [
+      { t: 0.00, x: -280, y: -25, z: 1400,  yaw: 25,  pitch: 2, zoom: 0.66 },
+      { t: 0.25, x: 280,  y: -35, z: 200,   yaw: -35, pitch: 3, zoom: 0.74 },
+      { t: 0.50, x: -260, y: -35, z: -1200, yaw: 150, pitch: 3, zoom: 0.64 },
+      { t: 0.75, x: 260,  y: -25, z: 400,   yaw: 240, pitch: 2, zoom: 0.70 },
+      { t: 1.00, x: 0,    y: -10, z: 1350,  yaw: 300, pitch: 0, zoom: WALK_ZOOM }
+    ]
+  }
+];
+
+function startOpeningFlyby(modeIdx = 0) {
+  stopAutoScroll();
+  camAnim = null;
+  const mode = FLYBY_MODES[modeIdx % FLYBY_MODES.length];
+  const p0 = mode.pts[0];
+  curCam.x = p0.x; curCam.y = p0.y; curCam.z = p0.z; curCam.yaw = p0.yaw; curCam.pitch = p0.pitch; curCam.zoom = p0.zoom;
+  flybyAnim = {
+    startTime: performance.now(),
+    dur: mode.dur,
+    pts: mode.pts
   };
   document.querySelectorAll('.art-slot').forEach(el => el.classList.remove('active'));
-  $('#counter').innerHTML = `<b>PlayRoom</b> · 18편 전시실 플라이바이`;
-  $('#tourPill').textContent = `🏆 PlayRoom 전시실 한 바퀴 둘러보기...`;
+  $('#counter').innerHTML = `<b>PlayRoom</b> · ${mode.name}`;
+  $('#tourPill').textContent = `🏆 PlayRoom 한 바퀴 둘러보기 · ${mode.name}`;
 }
 
 function findScrollableInIframe(iframe) {
@@ -874,7 +919,12 @@ function startSlowScroll(slotIdx) {
 }
 
 function advanceNext() {
-  goToSlot((idx + 1) % picked.length);
+  if (idx + 1 < picked.length) {
+    goToSlot(idx + 1);
+  } else {
+    loopCount++;
+    startOpeningFlyby(loopCount);
+  }
 }
 
 function goToSlot(nextIdx) {
