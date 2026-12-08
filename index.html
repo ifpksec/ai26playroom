@@ -384,7 +384,7 @@ function stopAutoScroll() {
 function pickRandomNine() {
   stopAutoScroll();
   const htmlWorks = ALL_WORKS.filter(w => Boolean(w.html));
-  const mustIds = new Set(['088', '055', '080']); // 첫걸음, 안석환, 손민규
+  const mustIds = new Set(['088', '055', '080', '416']); // 첫걸음, 안석환, 손민규, 돈워리어
   const mustInclude = htmlWorks.filter(w => mustIds.has(w.n));
   const others = htmlWorks
     .filter(w => !mustIds.has(w.n))
@@ -418,7 +418,7 @@ function pickRandomNine() {
     const who = w.team ? `${w.team} (${w.rep})` : w.rep;
     let body = '';
     if (w.html) {
-      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="${w.n === '088' ? 'eager' : 'lazy'}"></iframe>`;
+      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="${w.n === '088' || w.n === '416' ? 'eager' : 'lazy'}"></iframe>`;
     } else if (w.imgs && w.imgs.length) {
       body = `<div class="img-scroll" data-slot-scroll="${i}">${w.imgs.map(p => `<img src="${encP(BASE_S + p)}" alt="" loading="lazy">`).join('')}</div>`;
     } else if (w.pdf) {
@@ -566,6 +566,81 @@ function runFirstStepScenarios(slotIdx, iframe) {
   }
 }
 
+function runDonWorryScenarios(slotIdx, iframe) {
+  const schedule = (ms, fn) => {
+    const id = setTimeout(() => {
+      if (!autoPlay || idx !== slotIdx) return;
+      fn();
+    }, ms);
+    scenarioTimers.push(id);
+  };
+  const getDoc = () => {
+    try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
+  };
+  const clickSel = (doc, sel) => {
+    const el = doc && doc.querySelector(sel);
+    if (el && !el.disabled) { el.click(); return true; }
+    return false;
+  };
+  const smoothScrollWin = (win, targetY) => {
+    if (win) win.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
+  const start = () => {
+    const doc = getDoc();
+    const win = iframe.contentWindow;
+    if (!doc || !doc.body) return;
+    if (win && win.Element && !win.__scrollFixed) {
+      win.__scrollFixed = true;
+      win.Element.prototype.scrollIntoView = function () {
+        const r = this.getBoundingClientRect();
+        win.scrollBy({ top: r.top - win.innerHeight * 0.45, behavior: 'smooth' });
+      };
+    }
+
+    // 이미 로그인된 상태면 먼저 로그아웃해서 로그인 화면부터 시작
+    const loginSec = doc.querySelector('#v-login');
+    if (loginSec && loginSec.hidden) {
+      clickSel(doc, '#logoutBtn');
+    }
+    smoothScrollWin(win, 0);
+
+    let t = 1400;
+    const step = (delay, fn) => { t += delay; schedule(t, () => fn(getDoc(), iframe.contentWindow)); };
+
+    // 1) 로그인 (예시 부부 사례로 바로 체험하기) -> 주간 점검
+    step(0, d => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [1/3: 로그인 · 주간 점검]`;
+      clickSel(d, '#lgDemo');
+    });
+    step(1600, (d, w) => smoothScrollWin(w, 340));
+    step(2200, (d, w) => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [2/3: 일정·목표]`;
+      clickSel(d, '#steps button[data-v="cal"]');
+      smoothScrollWin(w, 0);
+    });
+    step(1600, (d, w) => smoothScrollWin(w, 360));
+    step(2200, (d, w) => {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · 돈워리어 [3/3: 설계안]`;
+      clickSel(d, '#steps button[data-v="plan"]');
+      smoothScrollWin(w, 0);
+    });
+    step(1600, (d, w) => smoothScrollWin(w, 420));
+    step(2400, () => {
+      if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
+    });
+  };
+
+  const doc = getDoc();
+  if (doc && doc.readyState === 'complete' && doc.querySelector('#lgDemo')) {
+    start();
+  } else {
+    iframe.addEventListener('load', () => {
+      if (autoPlay && idx === slotIdx) start();
+    }, { once: true });
+  }
+}
+
 function startSlowScroll(slotIdx) {
   stopAutoScroll();
   if (!autoPlay) return;
@@ -577,6 +652,10 @@ function startSlowScroll(slotIdx) {
 
   if ((s.w.n === '088' || s.w.team === '첫걸음') && iframe) {
     runFirstStepScenarios(slotIdx, iframe);
+    return;
+  }
+  if ((s.w.n === '416' || s.w.team === '돈워리어') && iframe) {
+    runDonWorryScenarios(slotIdx, iframe);
     return;
   }
 
