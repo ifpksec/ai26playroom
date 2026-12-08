@@ -384,9 +384,13 @@ function stopAutoScroll() {
 function pickRandomNine() {
   stopAutoScroll();
   const htmlWorks = ALL_WORKS.filter(w => Boolean(w.html));
-  const mustInclude = htmlWorks.find(w => w.n === '088' || w.team === '첫걸음');
-  const others = htmlWorks.filter(w => w !== mustInclude).sort(() => Math.random() - 0.5).slice(0, mustInclude ? 8 : 9);
-  const selected = (mustInclude ? [mustInclude, ...others] : others).sort(() => Math.random() - 0.5);
+  const mustIds = new Set(['088', '055', '080']); // 첫걸음, 안석환, 손민규
+  const mustInclude = htmlWorks.filter(w => mustIds.has(w.n));
+  const others = htmlWorks
+    .filter(w => !mustIds.has(w.n))
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 9 - mustInclude.length);
+  const selected = [...mustInclude, ...others].sort(() => Math.random() - 0.5);
   picked = selected.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
 
   const roomHtml = `
