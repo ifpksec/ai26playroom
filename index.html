@@ -577,7 +577,7 @@ function startSlowScroll(slotIdx) {
   if (targetEl) targetEl.scrollTop = 0;
 
   const maxScroll = targetEl ? Math.min(2600, Math.max(0, targetEl.scrollHeight - targetEl.clientHeight)) : 0;
-  const scrollDur = maxScroll > 40 ? Math.min(15000, Math.max(7200, maxScroll * 8.4)) : 6400;
+  const scrollDur = maxScroll > 40 ? Math.min(7500, Math.max(3600, maxScroll * 4.2)) : 3200;
 
   $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
 
