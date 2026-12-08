@@ -71,7 +71,7 @@
     perspective: 960px;
     perspective-origin: 50% 50%;
     cursor: grab;
-    background: linear-gradient(180deg, #52565e 0%, #6b7079 45%, #8f6f47 100%);
+    background: #e8ecf2;
   }
   .vr-viewport.dragging { cursor: grabbing; }
 
@@ -138,6 +138,7 @@
     top: -380px;
     height: 760px;
     background: linear-gradient(180deg, #e2e6ed 0%, #f8fafc 32%, #f1f5f9 85%, #d6dbe3 100%);
+    backface-visibility: hidden;
     pointer-events: none;
   }
   .wall-base-wrap {
@@ -174,8 +175,7 @@
     transform: translateX(-50%);
     padding: 16px 52px 18px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.96);
     color: #0f172a;
     font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
     font-size: 36px;
