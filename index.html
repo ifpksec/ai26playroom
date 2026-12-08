@@ -138,8 +138,29 @@
     top: -380px;
     height: 760px;
     background: linear-gradient(180deg, #e2e6ed 0%, #f8fafc 32%, #f1f5f9 85%, #d6dbe3 100%);
-    border-bottom: 14px solid #272a30;
     pointer-events: none;
+  }
+  .wall-base-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 82px;
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 2px solid rgba(15, 23, 42, 0.12);
+    border-bottom: 10px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 36px;
+    overflow: hidden;
+  }
+  .wall-base-wrap img {
+    height: 44px;
+    width: auto;
+    display: block;
+    mix-blend-mode: multiply;
+    opacity: 0.92;
   }
   .wall-front { left: -1140px; width: 2280px; transform: translate3d(0, 0, -2000px); }
   .wall-back  { left: -1140px; width: 2280px; transform: translate3d(0, 0, 2000px) rotateY(180deg); }
@@ -452,6 +473,14 @@ function stopAutoScroll() {
   }
 }
 
+function makeLogoWrap(pairs) {
+  const items = [];
+  for (let k = 0; k < pairs; k++) {
+    items.push('<img src="logo_ifpk.png" alt="IFPK"><img src="logo_afpk.png" alt="AFPK">');
+  }
+  return `<div class="wall-base-wrap">${items.join('')}</div>`;
+}
+
 function buildGalleryAll18(shuffle = false) {
   stopAutoScroll();
   const list = shuffle ? ALL_WORKS.slice().sort(() => Math.random() - 0.5) : ALL_WORKS.slice();
@@ -469,15 +498,17 @@ function buildGalleryAll18(shuffle = false) {
         <img src="logo_afpk.png" alt="AFPK">
       </div>
     </div>
-    <div class="gallery-wall wall-front"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div></div>
-    <div class="gallery-wall wall-back"><div class="wall-banner">AFPK 영 플래너 챌린지 2026</div></div>
+    <div class="gallery-wall wall-front"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div>${makeLogoWrap(4)}</div>
+    <div class="gallery-wall wall-back"><div class="wall-banner">AFPK 영 플래너 챌린지 2026</div>${makeLogoWrap(4)}</div>
     <div class="gallery-wall wall-left">
       <div class="wall-banner" style="left:25%;">제1회 전국 대학생 AI 재무설계 콘테스트</div>
       <div class="wall-banner" style="left:75%;">AFPK 영 플래너 챌린지 2026</div>
+      ${makeLogoWrap(7)}
     </div>
     <div class="gallery-wall wall-right">
       <div class="wall-banner" style="left:25%;">AFPK 영 플래너 챌린지 2026</div>
       <div class="wall-banner" style="left:75%;">제1회 전국 대학생 AI 재무설계 콘테스트</div>
+      ${makeLogoWrap(7)}
     </div>
     <div class="art-slot" style="transform:translate3d(-1116px, -10px, 0px) rotateY(90deg)">
       <div class="frame-box" style="cursor:default;">
