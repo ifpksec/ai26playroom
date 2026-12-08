@@ -266,6 +266,19 @@
     cursor: pointer;
     transition: border-color .25s, box-shadow .25s;
   }
+  .frame-box::before,
+  .frame-box::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    width: 3px;
+    height: 215px;
+    background: linear-gradient(90deg, #475569, #e2e8f0, #334155);
+    box-shadow: 2px 0 6px rgba(15, 23, 42, 0.28);
+    pointer-events: none;
+  }
+  .frame-box::before { left: 56px; }
+  .frame-box::after  { right: 56px; }
   .art-slot.active .frame-box {
     border-color: #181a1f;
     box-shadow: 0 24px 56px rgba(15, 23, 42, 0.34);
