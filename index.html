@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181a1f'/%3E%3Cpath d='M20 14h24v14a12 12 0 0 1-24 0V14Z' fill='%23fbbf24'/%3E%3Cpath d='M20 18h-6a4 4 0 0 0-4 4v2a8 8 0 0 0 8 8h2M44 18h6a4 4 0 0 1 4 4v2a8 8 0 0 1-8 8h-2M32 40v8M22 52h20' stroke='%23fde68a' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<title>AFPK 영 플래너 챌린지 2026 · PlayRoom</title>
+<style>
+  :root {
+    --ink: #181a1f;
+    --sub: #5c6370;
+    --rb1a: #fbbf24; --rb1b: #b45309;
+    --rb2a: #3b82f6; --rb2b: #1d4ed8;
+    --rb3a: #10b981; --rb3b: #047857;
+    --rb4a: #6366f1; --rb4b: #4338ca;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #5c6068;
+    color: var(--ink);
+    font-family: "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  body { display: flex; flex-direction: column; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    z-index: 40;
+    flex: none;
+    flex-wrap: wrap;
+  }
+  .title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+  .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 800; color: #111827; }
+  .counter { font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .counter b { color: #111827; }
+  .hdr-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: #fff;
+    color: #181a1f;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn.on { background: #181a1f; color: #fff; border-color: #181a1f; }
+
+  /* 3D Gallery Room Viewport */
+  .vr-viewport {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    perspective: 960px;
+    perspective-origin: 50% 48%;
+    cursor: grab;
+    background: linear-gradient(180deg, #52565e 0%, #6b7079 45%, #8f6f47 100%);
+  }
+  .vr-viewport.dragging { cursor: grabbing; }
+
+  .vr-world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* 3-Walled Gallery Architecture (1800w x 1600d x 760h) */
+  .room-floor {
+    position: absolute;
+    left: -900px;
+    top: -800px;
+    width: 1800px;
+    height: 1600px;
+    transform: translate3d(0, 380px, 0) rotateX(90deg);
+    background:
+      repeating-linear-gradient(90deg, rgba(139, 90, 43, 0.14) 0px, rgba(139, 90, 43, 0.14) 2px, transparent 2px, transparent 90px),
+      repeating-linear-gradient(0deg, rgba(101, 67, 33, 0.10) 0px, rgba(101, 67, 33, 0.10) 2px, transparent 2px, transparent 260px),
+      linear-gradient(180deg, #c9975b 0%, #dca96b 45%, #be8748 100%);
+    box-shadow: inset 0 0 0 44px rgba(201, 151, 91, 0.4), inset 0 0 0 46px rgba(234, 179, 8, 0.55);
+    pointer-events: none;
+  }
+  .room-ceiling {
+    position: absolute;
+    left: -900px;
+    top: -800px;
+    width: 1800px;
+    height: 1600px;
+    transform: translate3d(0, -380px, 0) rotateX(-90deg);
+    background:
+      repeating-linear-gradient(0deg, #3f434a 0px, #3f434a 10px, #585c65 10px, #585c65 360px);
+    pointer-events: none;
+  }
+
+  .gallery-wall {
+    position: absolute;
+    top: -380px;
+    height: 760px;
+    background:
+      radial-gradient(ellipse 26% 32% at 24% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      radial-gradient(ellipse 26% 32% at 50% 34%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(ellipse 26% 32% at 76% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      linear-gradient(180deg, #dcdfe5 0%, #f5f6f8 30%, #eceef2 86%, #d0d4dc 100%);
+    border-bottom: 14px solid #272a30;
+    pointer-events: none;
+  }
+  .wall-front { left: -900px; width: 1800px; transform: translate3d(0, 0, -800px); }
+  .wall-left  { left: -800px; width: 1600px; transform: translate3d(-900px, 0, 0) rotateY(90deg); }
+  .wall-right { left: -800px; width: 1600px; transform: translate3d(900px, 0, 0) rotateY(-90deg); }
+
+  /* White 3-step Pedestal at Center Front Wall */
+  .pedestal-group {
+    position: absolute;
+    left: 0;
+    top: 380px;
+    transform: translate3d(0, 0, -700px);
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .cube {
+    position: absolute;
+    transform-style: preserve-3d;
+  }
+  .cube .f {
+    position: absolute;
+    background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+
+  /* Light-Wood Gallery Bench in Center */
+  .wood-bench {
+    position: absolute;
+    left: 0;
+    top: 380px;
+    transform: translate3d(0, 0, 120px);
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .bench-top {
+    position: absolute; left: -170px; top: -64px; width: 340px; height: 120px;
+    background: linear-gradient(90deg, #e5b376, #d49a55);
+    transform: rotateX(90deg);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+  .bench-front {
+    position: absolute; left: -170px; top: -64px; width: 340px; height: 18px;
+    background: #c78b45;
+    transform: translateZ(60px);
+  }
+  .bench-leg-l {
+    position: absolute; left: -170px; top: -46px; width: 20px; height: 46px;
+    background: #b87c38;
+    transform: translateZ(60px);
+  }
+  .bench-leg-r {
+    position: absolute; left: 150px; top: -46px; width: 20px; height: 46px;
+    background: #b87c38;
+    transform: translateZ(60px);
+  }
+
+  /* Framed Live Artwork on 3 Walls */
+  .art-slot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+  }
+  .frame-box {
+    position: absolute;
+    left: -320px;
+    top: -225px;
+    width: 640px;
+    height: 410px;
+    padding: 12px;
+    background: #ffffff;
+    border: 4px solid #3f444e;
+    border-radius: 3px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .art-slot.active .frame-box {
+    border-color: #181a1f;
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.34);
+  }
+  .frame-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+  }
+
+  /* Live Webpage Iframe (1216x760 scaled 0.5x to fit 608x380 cleanly) */
+  .live-iframe {
+    width: 1216px;
+    height: 760px;
+    border: 0;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+    display: block;
+    background: #fff;
+  }
+  .img-scroll {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+  }
+  .img-scroll img {
+    width: 100%;
+    display: block;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .report-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 36px;
+    background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+    gap: 10px;
+  }
+
+  /* Award Ribbon Overlay */
+  .ribbon-wrap {
+    position: absolute; top: 0; left: 0; width: 132px; height: 132px;
+    overflow: hidden; pointer-events: none; z-index: 6;
+  }
+  .ribbon {
+    position: absolute; top: 20px; left: -38px; width: 164px; padding: 5px 0;
+    text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    color: #fff; transform: rotate(-45deg); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+  .rb-a1 { background: linear-gradient(135deg, var(--rb1a), var(--rb1b)); }
+  .rb-a2 { background: linear-gradient(135deg, var(--rb2a), var(--rb2b)); }
+  .rb-a3 { background: linear-gradient(135deg, var(--rb3a), var(--rb3b)); }
+  .rb-a4 { background: linear-gradient(135deg, var(--rb4a), var(--rb4b)); }
+
+  /* Slim Bottom Caption Plaque (No team photo) */
+  .plaque {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding: 26px 14px 10px;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.65) 60%, transparent 100%);
+    color: #fff;
+    pointer-events: none;
+  }
+  .plaque .p-meta { font-size: 11.5px; color: #cbd5e1; margin-bottom: 2px; }
+  .plaque .p-meta b { color: #fff; }
+  .plaque .p-one { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Status Pill */
+  .tour-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(24, 26, 31, 0.86);
+    color: #f8fafc;
+    font-size: 12.5px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <h1>🏆 AFPK 영 플래너 챌린지 2026 · PlayRoom</h1>
+  </div>
+  <div class="counter" id="counter"></div>
+  <div class="hdr-btns">
+    <button type="button" class="btn" id="prevBtn">◀ 이전</button>
+    <button type="button" class="btn" id="nextBtn">▶ 다음</button>
+    <button type="button" class="btn on" id="autoBtn">⏸ 자동 관람 중</button>
+    <button type="button" class="btn" id="rerollBtn">🔀 랜덤 6편</button>
+  </div>
+</header>
+
+<div class="vr-viewport" id="viewport">
+  <div class="vr-world" id="world"></div>
+  <div class="tour-pill" id="tourPill">전시실 입장 중...</div>
+</div>
+
+<script>
+const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김율희", "one": "재무설계 6단계 상담 도구(재무비율 진단, 목적별 재원 매칭)", "has": true, "html": "YPC2026-126/index.html", "pdf": "", "imgs": ["YPC2026-126/별도자료_실행화면/YPC2026-126_index_p01.png"]}, {"n": "068", "award": "우수상", "team": "", "rep": "김민", "one": "주택 매수 경로 3가지 비교(즉시매수·대환·특례매수)", "has": true, "html": "YPC2026-068/B안_○○_별도/재무설계_시뮬레이터.html", "pdf": "", "imgs": ["YPC2026-068/별도자료_실행화면/YPC2026-068_재무설계_시뮬레이터_p01.png"]}, {"n": "178", "award": "우수상", "team": "", "rep": "문규민", "one": "프리랜서 재무상태·현금흐름·소득 평탄화", "has": true, "html": "", "pdf": "YPC2026-178/엑셀 화면 (S씨_재무설계_시뮬레이터).pdf", "imgs": []}, {"n": "055", "award": "장려상", "team": "", "rep": "안석환", "one": "연금 공백기 설계 계산기 + AI 에이전트 실행 기록", "has": true, "html": "YPC2026-055/index.html", "pdf": "", "imgs": ["YPC2026-055/별도자료_실행화면/YPC2026-055_index_p01.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p02.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p03.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p04.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p05.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p06.png"]}, {"n": "129", "award": "장려상", "team": "PHAROS", "rep": "권형우", "one": "챗봇 질문 10개 → 은퇴 준비 진단", "has": true, "html": "", "pdf": "YPC2026-129/PHAROS_Afterfolio 설명 PDF.pdf", "imgs": ["YPC2026-129/별도자료_실행화면/YPC2026-129_link1_afterfolio_vercel_app_p01.png"]}, {"n": "164", "award": "장려상", "team": "", "rep": "김주연", "one": "상속세 계산 + AI 답변 검증", "has": true, "html": "YPC2026-164/inheritance_checker.html", "pdf": "", "imgs": ["YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p01.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p02.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p03.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p04.png"]}, {"n": "237", "award": "장려상", "team": "펠로우 쉽", "rep": "김의현", "one": "국민연금 수령 시점·주택연금 개시 나이별 퇴직 후 현금흐름", "has": true, "html": "YPC2026-237/제출 코드 정리.html", "pdf": "", "imgs": []}, {"n": "273", "award": "장려상", "team": "너울너머", "rep": "이세연", "one": "12개월 수입 → 믿고 쓸 수 있는 월급과 부족한 달", "has": true, "html": "YPC2026-273/앱_바로보기.html", "pdf": "YPC2026-273/믿고쓰는돈_앱화면.pdf", "imgs": ["YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p01.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p02.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p03.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p04.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p05.png"]}, {"n": "080", "award": "입선", "team": "SSFP", "rep": "손민규", "one": "AFPK 과목별 7개 탭으로 가정을 바꿔 보는 보고서 계산 도구", "has": true, "html": "YPC2026-080/가계 재무설계 계산 도구.html", "pdf": "", "imgs": ["YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p01.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p02.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p03.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p04.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p05.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p06.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p07.png"]}, {"n": "088", "award": "입선", "team": "첫걸음", "rep": "허유진", "one": "사회초년생 갈림길 5곳을 직접 고르는 게임형 화면", "has": true, "html": "YPC2026-088/팀_B안_첫걸음_○○○_별도.html", "pdf": "", "imgs": ["YPC2026-088/별도자료_실행화면/YPC2026-088_link1_stalwart-smakager-37985e_netli_p01.png", "YPC2026-088/별도자료_실행화면/YPC2026-088_팀_B안_첫걸음___별도_p01.png"]}, {"n": "145", "award": "입선", "team": "에셋파일럿", "rep": "최연승", "one": "살 수 있는 집값·대출·월 상환액 계산", "has": true, "html": "YPC2026-145/에셋파일럿.html", "pdf": "", "imgs": ["YPC2026-145/별도자료_실행화면/YPC2026-145_에셋파일럿_p01.png"]}, {"n": "158", "award": "입선", "team": "", "rep": "박형빈", "one": "", "has": false, "html": "", "pdf": "", "imgs": []}, {"n": "194", "award": "입선", "team": "구이유", "rep": "이수인", "one": "결혼·주택자금 목표 진행률과 계획 대비 차이", "has": true, "html": "YPC2026-194/돈길만_걷자.html", "pdf": "", "imgs": ["YPC2026-194/별도자료_실행화면/YPC2026-194_돈길만_걷자_p01.png", "YPC2026-194/별도자료_실행화면/YPC2026-194_보증금회수_주택매입_시뮬레이터_p01.png"]}, {"n": "230", "award": "입선", "team": "첫월급 설계실", "rep": "백윤", "one": "생활 사건 입력 → 바뀌는 가정을 찾아 재계산", "has": true, "html": "YPC2026-230/B안_첫월급 설계실_별도_재설계에이전트_로컬.html", "pdf": "", "imgs": ["YPC2026-230/별도자료_실행화면/YPC2026-230_B안_첫월급_설계실_별도_재설계에이전트_로컬_p01.png"]}, {"n": "254", "award": "입선", "team": "재무설계잘하조", "rep": "오준성", "one": "부모 장기요양 가구의 감당 가능한 돌봄비 계산", "has": true, "html": "", "pdf": "", "imgs": ["YPC2026-254/kcascade/outputs/report/fig1_cma.png", "YPC2026-254/kcascade/outputs/report/fig1_cma_wide.png", "YPC2026-254/kcascade/outputs/report/fig1_liquidity.png", "YPC2026-254/kcascade/outputs/report/fig2_threshold.png", "YPC2026-254/kcascade/outputs/report/fig3_quit_timing.png", "YPC2026-254/kcascade/outputs/report/fig4_s1_vs_s8.png", "YPC2026-254/kcascade/outputs/report/fig5_sensitivity.png", "YPC2026-254/kcascade/outputs/report/fig6_extraction.png", "YPC2026-254/kcascade/outputs/report/screens/screen1.png", "YPC2026-254/kcascade/outputs/report/screens/screen2.png", "YPC2026-254/kcascade/outputs/report/screens/screen3.png"]}, {"n": "412", "award": "입선", "team": "EGADIM6", "rep": "김대웅", "one": "자영업자 과세유형·종합소득세·건보료 계산", "has": true, "html": "YPC2026-412/index.html", "pdf": "", "imgs": ["YPC2026-412/별도자료_실행화면/YPC2026-412_index_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p02.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p03.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p04.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p05.png"]}, {"n": "416", "award": "입선", "team": "돈워리어", "rep": "조서진", "one": "설계사용 고객 관리 + 내 집 마련 자금 진행률", "has": true, "html": "YPC2026-416/돈워리어.html", "pdf": "", "imgs": ["YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p03.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p04.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p05.png"]}, {"n": "426", "award": "입선", "team": "", "rep": "강지훈", "one": "시나리오별 대출 가능액·필요 자금", "has": true, "html": "YPC2026-426/index.html", "pdf": "", "imgs": ["YPC2026-426/별도자료_실행화면/YPC2026-426_index_p01.png"]}];
+const BASE_S = '자료/화면 자료/';
+const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
+
+// 3-Walled Gallery: 2 frames on Left wall, 2 on Front wall, 2 on Right wall (total 6)
+const WALL_SLOTS = [
+  { x: -876, y: -15, z: 320,  wallRot: 90,  label: '좌측 벽 1' },
+  { x: -876, y: -15, z: -320, wallRot: 90,  label: '좌측 벽 2' },
+  { x: -450, y: -15, z: -776, wallRot: 0,   label: '정면 벽 1' },
+  { x: 450,  y: -15, z: -776, wallRot: 0,   label: '정면 벽 2' },
+  { x: 876,  y: -15, z: -320, wallRot: -90, label: '우측 벽 1' },
+  { x: 876,  y: -15, z: 320,  wallRot: -90, label: '우측 벽 2' }
+];
+const VIEW_DIST = 560;
+const REST_ZOOM = 1.12;
+const WALK_ZOOM = 0.72;
+
+let picked = [];
+let idx = 0;
+let autoPlay = true;
+let camAnim = null;
+let scrollRaf = null;
+let pauseTimer = null;
+
+const curCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
+const tgtCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const encP = p => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const lerp = (a, b, t) => a + (b - a) * t;
+const normAngle = deg => ((((deg + 180) % 360) + 360) % 360) - 180;
+const lerpAngle = (a, b, t) => a + normAngle(b - a) * t;
+const easeInOutSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
+const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
+
+function makePedestalCube(cx, cz, w, h, d) {
+  const hw = w / 2, hd = d / 2;
+  return `
+    <div class="cube" style="transform:translate3d(${cx}px, ${-h}px, ${cz}px)">
+      <div class="f" style="left:${-hw}px;top:0;width:${w}px;height:${h}px;transform:translateZ(${hd}px)"></div>
+      <div class="f" style="left:${-hw}px;top:0;width:${w}px;height:${h}px;transform:rotateY(180deg) translateZ(${hd}px)"></div>
+      <div class="f" style="left:${-hd}px;top:0;width:${d}px;height:${h}px;transform:rotateY(-90deg) translateZ(${hw}px)"></div>
+      <div class="f" style="left:${-hd}px;top:0;width:${d}px;height:${h}px;transform:rotateY(90deg) translateZ(${hw}px)"></div>
+      <div class="f" style="left:${-hw}px;top:${-hd}px;width:${w}px;height:${d}px;transform:rotateX(90deg)"></div>
+    </div>
+  `;
+}
+
+function stopAutoScroll() {
+  if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; }
+  if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+}
+
+function pickRandomSix() {
+  stopAutoScroll();
+  const pool = ALL_WORKS.slice().sort(() => Math.random() - 0.5);
+  picked = pool.slice(0, 6).map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
+
+  const roomHtml = `
+    <div class="room-ceiling"></div>
+    <div class="room-floor"></div>
+    <div class="gallery-wall wall-front"></div>
+    <div class="gallery-wall wall-left"></div>
+    <div class="gallery-wall wall-right"></div>
+    <div class="pedestal-group">
+      ${makePedestalCube(-125, 0, 120, 130, 120)}
+      ${makePedestalCube(0, 20, 130, 72, 120)}
+      ${makePedestalCube(125, 0, 120, 130, 120)}
+    </div>
+    <div class="wood-bench">
+      <div class="bench-top"></div>
+      <div class="bench-front"></div>
+      <div class="bench-leg-l"></div>
+      <div class="bench-leg-r"></div>
+    </div>
+  `;
+
+  const slotsHtml = picked.map(s => {
+    const { w, i, x, y, z, wallRot } = s;
+    const rb = RB_CLS[w.award] || 'rb-a4';
+    const who = w.team ? `${w.team} (${w.rep})` : w.rep;
+    let body = '';
+    if (w.html) {
+      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.html)}" loading="lazy"></iframe>`;
+    } else if (w.imgs && w.imgs.length) {
+      body = `<div class="img-scroll" data-slot-scroll="${i}">${w.imgs.map(p => `<img src="${encP(BASE_S + p)}" alt="" loading="lazy">`).join('')}</div>`;
+    } else if (w.pdf) {
+      body = `<iframe class="live-iframe" data-slot-frame="${i}" src="${encP(BASE_S + w.pdf)}" loading="lazy"></iframe>`;
+    } else {
+      body = `<div class="report-card"><b>YPC2026-${esc(w.n)}</b><div>${esc(who)}</div><div>${esc(w.one || '보고서 원문 제출')}</div></div>`;
+    }
+
+    return `<div class="art-slot" data-i="${i}" style="transform:translate3d(${x}px, ${y}px, ${z}px) rotateY(${wallRot}deg)">
+      <div class="frame-box" data-i="${i}">
+        <div class="frame-inner">
+          <div class="ribbon-wrap"><div class="ribbon ${rb}">${esc(w.award)}</div></div>
+          ${body}
+          <div class="plaque">
+            <div class="p-meta"><b>YPC2026-${esc(w.n)}</b> · ${esc(who)}</div>
+            <div class="p-one">${esc(w.one || '보고서 요약 및 원문')}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#world').innerHTML = `${roomHtml}${slotsHtml}`;
+  curCam.x = 0; curCam.y = 0; curCam.z = 540; curCam.yaw = 0; curCam.pitch = 0; curCam.zoom = WALK_ZOOM;
+  goToSlot(0);
+}
+
+function findScrollableInIframe(iframe) {
+  try {
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    if (!doc) return null;
+    const se = doc.scrollingElement || doc.documentElement;
+    if (se && se.scrollHeight > se.clientHeight + 30) return se;
+    const all = doc.querySelectorAll('*');
+    let best = null, bestDelta = 30;
+    for (const el of all) {
+      const d = el.scrollHeight - el.clientHeight;
+      if (d > bestDelta) { best = el; bestDelta = d; }
+    }
+    return best;
+  } catch {
+    return null;
+  }
+}
+
+function startSlowScroll(slotIdx) {
+  stopAutoScroll();
+  if (!autoPlay) return;
+  const s = picked[slotIdx];
+  if (!s) return;
+
+  const iframe = document.querySelector(`iframe[data-slot-frame="${slotIdx}"]`);
+  const imgBox = document.querySelector(`[data-slot-scroll="${slotIdx}"]`);
+
+  let targetEl = imgBox || (iframe ? findScrollableInIframe(iframe) : null);
+  if (targetEl) targetEl.scrollTop = 0;
+
+  const maxScroll = targetEl ? Math.min(2600, Math.max(0, targetEl.scrollHeight - targetEl.clientHeight)) : 0;
+  const scrollDur = maxScroll > 40 ? Math.min(7500, Math.max(3600, maxScroll * 4.2)) : 3200;
+
+  $('#tourPill').textContent = `${slotIdx + 1}/6 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
+
+  const t0 = performance.now();
+  function step(now) {
+    if (!autoPlay || idx !== slotIdx) return;
+    const p = Math.min(1, (now - t0) / scrollDur);
+    if (targetEl && maxScroll > 40) {
+      targetEl.scrollTop = maxScroll * easeInOutSine(p);
+    }
+    if (p < 1) {
+      scrollRaf = requestAnimationFrame(step);
+    } else {
+      pauseTimer = setTimeout(() => {
+        if (autoPlay && idx === slotIdx) goToSlot((idx + 1) % picked.length);
+      }, 950);
+    }
+  }
+  scrollRaf = requestAnimationFrame(step);
+}
+
+function goToSlot(nextIdx) {
+  stopAutoScroll();
+  if (!picked.length) return;
+  idx = (nextIdx + picked.length) % picked.length;
+  const s = picked[idx];
+  const rad = s.wallRot * Math.PI / 180;
+
+  const endX = s.x + VIEW_DIST * Math.sin(rad);
+  const endY = s.y;
+  const endZ = s.z + VIEW_DIST * Math.cos(rad);
+  const endYaw = normAngle(-s.wallRot);
+
+  tgtCam.x = endX; tgtCam.y = endY; tgtCam.z = endZ; tgtCam.yaw = endYaw; tgtCam.pitch = 0; tgtCam.zoom = REST_ZOOM;
+
+  const dist = Math.hypot(endX - curCam.x, endZ - curCam.z);
+  const dur = Math.min(3400, Math.max(1900, 1400 + dist * 1.1));
+  camAnim = {
+    startTime: performance.now(),
+    dur,
+    targetArt: { x: s.x, z: s.z },
+    from: { ...curCam },
+    to: { x: endX, y: endY, z: endZ, yaw: endYaw, pitch: 0, zoom: REST_ZOOM },
+    onDone: () => startSlowScroll(idx)
+  };
+
+  document.querySelectorAll('.art-slot').forEach((el, i) => el.classList.toggle('active', i === idx));
+  $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · ${s.label} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
+  $('#tourPill').textContent = `${s.label} · ${s.w.team || s.w.rep} 앞으로 이동 중...`;
+}
+
+// Frame-rate independent 3D Camera Loop
+const worldEl = $('#world');
+const PERSPECTIVE = 960;
+let lastTick = performance.now();
+function tick(now) {
+  const dt = Math.min(0.06, Math.max(0.001, (now - lastTick) / 1000));
+  lastTick = now;
+
+  if (camAnim) {
+    const raw = Math.min(1, (now - camAnim.startTime) / camAnim.dur);
+    const { from, to, targetArt } = camAnim;
+    const zOut = raw < 0.32 ? 1 - smootherstep(raw / 0.32) : 0;
+    const zIn = raw > 0.65 ? smootherstep((raw - 0.65) / 0.35) : 0;
+    const travelRaw = Math.max(0, Math.min(1, (raw - 0.18) / 0.66));
+    const travel = smootherstep(travelRaw);
+    const u = easeInOutSine(raw);
+    const walkEnv = Math.sin(Math.PI * travelRaw);
+    const steps = Math.max(4, Math.round(camAnim.dur / 480));
+    const stride = travelRaw * Math.PI * steps;
+    const bobY = Math.abs(Math.sin(stride)) * -7.5 * walkEnv;
+    const swayX = Math.sin(stride * 0.5) * 6.0 * walkEnv;
+
+    curCam.x = lerp(from.x, to.x, travel) + swayX;
+    curCam.y = lerp(from.y, to.y, u) + bobY;
+    curCam.z = lerp(from.z, to.z, travel);
+
+    const aimYaw = normAngle(Math.atan2(targetArt.x - curCam.x, -(targetArt.z - curCam.z)) * 180 / Math.PI);
+    const settleT = raw > 0.65 ? smootherstep((raw - 0.65) / 0.35) : 0;
+    const desiredYaw = lerpAngle(aimYaw, to.yaw, settleT);
+    const yawStep = 1 - Math.exp(-8.5 * dt);
+    curCam.yaw = raw > 0.96 ? lerpAngle(curCam.yaw, to.yaw, (raw - 0.96) / 0.04) : curCam.yaw + normAngle(desiredYaw - curCam.yaw) * yawStep;
+    curCam.pitch = lerp(from.pitch, 0, u) - walkEnv * 1.8;
+    curCam.zoom = WALK_ZOOM + (from.zoom - WALK_ZOOM) * zOut + (to.zoom - WALK_ZOOM) * zIn;
+
+    if (raw >= 1) {
+      curCam.yaw = to.yaw;
+      const done = camAnim.onDone;
+      camAnim = null;
+      if (done) done();
+    }
+  } else {
+    const ease = 1 - Math.exp(-7.5 * dt);
+    curCam.x += (tgtCam.x - curCam.x) * ease;
+    curCam.y += (tgtCam.y - curCam.y) * ease;
+    curCam.z += (tgtCam.z - curCam.z) * ease;
+    curCam.yaw += normAngle(tgtCam.yaw - curCam.yaw) * ease;
+    curCam.pitch += (tgtCam.pitch - curCam.pitch) * ease;
+    curCam.zoom += (tgtCam.zoom - curCam.zoom) * ease;
+  }
+
+  const camScreenZ = PERSPECTIVE + (curCam.zoom - 1.0) * 420;
+  worldEl.style.transform =
+    `translate3d(0px, 0px, ${camScreenZ.toFixed(1)}px) ` +
+    `rotateX(${curCam.pitch.toFixed(2)}deg) rotateY(${curCam.yaw.toFixed(2)}deg) ` +
+    `translate3d(${-curCam.x.toFixed(1)}px, ${-curCam.y.toFixed(1)}px, ${-curCam.z.toFixed(1)}px)`;
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Controls & Drag Look
+const vp = $('#viewport');
+let drag = null, moved = 0;
+vp.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, yaw: tgtCam.yaw, pitch: tgtCam.pitch };
+  moved = 0;
+  vp.classList.add('dragging');
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  moved = Math.max(moved, Math.hypot(dx, dy));
+  if (moved > 8) { camAnim = null; stopAutoScroll(); }
+  tgtCam.yaw = drag.yaw + dx * 0.12;
+  tgtCam.pitch = Math.max(-14, Math.min(14, drag.pitch - dy * 0.06));
+});
+window.addEventListener('pointerup', () => { drag = null; vp.classList.remove('dragging'); });
+
+vp.addEventListener('wheel', e => {
+  e.preventDefault();
+  camAnim = null;
+  tgtCam.zoom = Math.max(0.55, Math.min(1.6, tgtCam.zoom - e.deltaY * 0.0006));
+}, { passive: false });
+
+$('#world').addEventListener('click', e => {
+  if (moved > 8) return;
+  const box = e.target.closest('.frame-box');
+  if (!box) return;
+  goToSlot(+box.dataset.i);
+});
+
+$('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
+$('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
+$('#rerollBtn').addEventListener('click', () => pickRandomSix());
+$('#autoBtn').addEventListener('click', () => {
+  autoPlay = !autoPlay;
+  $('#autoBtn').classList.toggle('on', autoPlay);
+  $('#autoBtn').textContent = autoPlay ? '⏸ 자동 관람 중' : '▶ 자동 관람 재개';
+  if (autoPlay && !camAnim) startSlowScroll(idx);
+  else if (!autoPlay) stopAutoScroll();
+});
+
+pickRandomSix();
+</script>
+</body>
+</html>
