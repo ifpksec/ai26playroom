@@ -586,67 +586,71 @@ function buildGalleryAll18(shuffle = false) {
   startOpeningFlyby(0);
 }
 
+function evalGazeFlyby(u, startCam, startLook, endCam, endLook, startZoom, arcX, arcZ) {
+  const w = Math.sin(Math.PI * u);
+  const x = lerp(startCam.x, endCam.x, u) + w * arcX;
+  const y = lerp(startCam.y, endCam.y, u);
+  const z = lerp(startCam.z, endCam.z, u) + w * arcZ;
+  const lx = lerp(startLook.x, endLook.x, u);
+  const ly = lerp(startLook.y, endLook.y, u);
+  const lz = lerp(startLook.z, endLook.z, u);
+  const dx = lx - x;
+  const dz = lz - z;
+  const distXZ = Math.max(1, Math.hypot(dx, dz));
+  const yaw = normAngle(Math.atan2(dx, -dz) * 180 / Math.PI);
+  const pitch = Math.max(-14, Math.min(14, Math.atan2(ly - y, distXZ) * 180 / Math.PI));
+  const zoom = lerp(startZoom, getRestZoom(), smootherstep(u));
+  return { x, y, z, yaw, pitch, zoom };
+}
+
 const FLYBY_MODES = [
   {
-    name: '파노라마 인트로',
-    dur: 3800,
-    eval(u, end) {
-      const w = Math.sin(Math.PI * u);
-      return {
-        x: lerp(220, end.x, u) + w * 180,
-        y: lerp(-105, end.y, u),
-        z: lerp(1200, end.z, u) - w * 1450,
-        yaw: lerp(18, end.yaw, u) + w * 28,
-        pitch: lerp(7, 0, u),
-        zoom: lerp(0.60, getRestZoom(), smootherstep(u))
-      };
-    }
+    name: '파노라마 패닝',
+    dur: 4200,
+    eval: (u, end, s0) => evalGazeFlyby(
+      u,
+      { x: 320, y: -85, z: 1350 },
+      { x: -120, y: -20, z: -1200 },
+      end,
+      { x: s0.x, y: s0.y, z: s0.z },
+      0.62, 140, -650
+    )
   },
   {
-    name: '스카이뷰 글라이드',
-    dur: 4000,
-    eval(u, end) {
-      const w = Math.sin(Math.PI * u);
-      return {
-        x: lerp(0, end.x, u) + w * 240,
-        y: lerp(-175, end.y, u),
-        z: lerp(1400, end.z, u) - w * 1650,
-        yaw: lerp(0, end.yaw, u) - w * 22,
-        pitch: lerp(14, 0, u),
-        zoom: lerp(0.56, getRestZoom(), smootherstep(u))
-      };
-    }
+    name: '스카이뷰 패닝',
+    dur: 4300,
+    eval: (u, end, s0) => evalGazeFlyby(
+      u,
+      { x: 220, y: -165, z: 1400 },
+      { x: -80, y: 60, z: -700 },
+      end,
+      { x: s0.x, y: s0.y, z: s0.z },
+      0.58, 120, -750
+    )
   },
   {
-    name: '로우앵글 스윕',
-    dur: 3800,
-    eval(u, end) {
-      const w = Math.sin(Math.PI * u);
-      return {
-        x: lerp(260, end.x, u) - w * 160,
-        y: lerp(42, end.y, u),
-        z: lerp(1350, end.z, u) - w * 1250,
-        yaw: lerp(-24, end.yaw, u) + w * 35,
-        pitch: lerp(-6, 0, u),
-        zoom: lerp(0.62, getRestZoom(), smootherstep(u))
-      };
-    }
+    name: '로우앵글 패닝',
+    dur: 4200,
+    eval: (u, end, s0) => evalGazeFlyby(
+      u,
+      { x: 300, y: 45, z: 1300 },
+      { x: -150, y: -90, z: -1000 },
+      end,
+      { x: s0.x, y: s0.y, z: s0.z },
+      0.64, 100, -550
+    )
   },
   {
-    name: 'S자 워크 인트로',
-    dur: 4000,
-    eval(u, end) {
-      const w = Math.sin(Math.PI * u);
-      const s2 = Math.sin(Math.PI * 2 * u);
-      return {
-        x: lerp(-180, end.x, u) + s2 * 260,
-        y: lerp(-35, end.y, u),
-        z: lerp(1400, end.z, u) - w * 1350,
-        yaw: lerp(16, end.yaw, u) + s2 * 22,
-        pitch: lerp(3, 0, u),
-        zoom: lerp(0.64, getRestZoom(), smootherstep(u))
-      };
-    }
+    name: '와이드 아크 패닝',
+    dur: 4300,
+    eval: (u, end, s0) => evalGazeFlyby(
+      u,
+      { x: 460, y: -55, z: 900 },
+      { x: -300, y: -20, z: -1100 },
+      end,
+      { x: s0.x, y: s0.y, z: s0.z },
+      0.62, 160, -500
+    )
   }
 ];
 
@@ -663,9 +667,9 @@ function startOpeningFlyby(modeIdx = 0) {
     zoom: getRestZoom()
   };
   const mode = FLYBY_MODES[modeIdx % FLYBY_MODES.length];
-  const p0 = mode.eval(0, end);
+  const p0 = mode.eval(0, end, s0);
   Object.assign(curCam, p0);
-  flybyAnim = { startTime: performance.now(), dur: mode.dur, mode, end };
+  flybyAnim = { startTime: performance.now(), dur: mode.dur, mode, end, s0 };
   document.querySelectorAll('.art-slot').forEach(el => el.classList.remove('active'));
   $('#counter').innerHTML = `<b>PlayRoom</b> · ${mode.name}`;
   $('#tourPill').textContent = `🏆 PlayRoom 전시실 둘러보기 · ${mode.name}`;
@@ -1007,7 +1011,7 @@ function tick(now) {
   if (flybyAnim) {
     const raw = Math.min(1, (now - flybyAnim.startTime) / flybyAnim.dur);
     const u = easeInOutSine(raw);
-    const pos = flybyAnim.mode.eval(u, flybyAnim.end);
+    const pos = flybyAnim.mode.eval(u, flybyAnim.end, flybyAnim.s0);
     Object.assign(curCam, pos);
     if (raw >= 1) {
       const end = flybyAnim.end;
