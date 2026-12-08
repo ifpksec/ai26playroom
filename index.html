@@ -82,13 +82,13 @@
     will-change: transform;
   }
 
-  /* 3-Walled Gallery Architecture (1800w x 1600d x 760h) */
+  /* Rectangular 3-Walled Gallery Architecture (2280w x 4000d x 760h) */
   .room-floor {
     position: absolute;
-    left: -900px;
-    top: -800px;
-    width: 1800px;
-    height: 1600px;
+    left: -1140px;
+    top: -2000px;
+    width: 2280px;
+    height: 4000px;
     transform: translate3d(0, 380px, 0) rotateX(90deg);
     background:
       repeating-linear-gradient(90deg, rgba(139, 90, 43, 0.14) 0px, rgba(139, 90, 43, 0.14) 2px, transparent 2px, transparent 90px),
@@ -99,10 +99,10 @@
   }
   .room-ceiling {
     position: absolute;
-    left: -900px;
-    top: -800px;
-    width: 1800px;
-    height: 1600px;
+    left: -1140px;
+    top: -2000px;
+    width: 2280px;
+    height: 4000px;
     transform: translate3d(0, -380px, 0) rotateX(-90deg);
     background:
       repeating-linear-gradient(0deg, #3f434a 0px, #3f434a 10px, #585c65 10px, #585c65 360px);
@@ -114,23 +114,21 @@
     top: -380px;
     height: 760px;
     background:
-      radial-gradient(ellipse 22% 32% at 20% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
-      radial-gradient(ellipse 22% 32% at 50% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
-      radial-gradient(ellipse 22% 32% at 80% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 72%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0px, rgba(255, 255, 255, 0) 275px, rgba(255, 255, 255, 0.55) 550px),
       linear-gradient(180deg, #dcdfe5 0%, #f5f6f8 30%, #eceef2 86%, #d0d4dc 100%);
     border-bottom: 14px solid #272a30;
     pointer-events: none;
   }
-  .wall-front { left: -900px; width: 1800px; transform: translate3d(0, 0, -800px); }
-  .wall-left  { left: -800px; width: 1600px; transform: translate3d(-900px, 0, 0) rotateY(90deg); }
-  .wall-right { left: -800px; width: 1600px; transform: translate3d(900px, 0, 0) rotateY(-90deg); }
+  .wall-front { left: -1140px; width: 2280px; transform: translate3d(0, 0, -2000px); }
+  .wall-left  { left: -2000px; width: 4000px; transform: translate3d(-1140px, 0, 0) rotateY(90deg); }
+  .wall-right { left: -2000px; width: 4000px; transform: translate3d(1140px, 0, 0) rotateY(-90deg); }
 
   /* White 3-step Pedestal at Center Front Wall */
   .pedestal-group {
     position: absolute;
     left: 0;
     top: 380px;
-    transform: translate3d(0, 0, -700px);
+    transform: translate3d(0, 0, -1900px);
     transform-style: preserve-3d;
     pointer-events: none;
   }
@@ -323,17 +321,26 @@ const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김
 const BASE_S = '자료/화면 자료/';
 const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
 
-// 3-Walled Gallery: 3 frames on Left wall, 3 on Front wall, 3 on Right wall (total 9)
+// Rectangular 3-Walled Gallery: 7 on Left wall + 4 on Front wall + 7 on Right wall = all 18 works
 const WALL_SLOTS = [
-  { x: -876, y: -20, z: 520,  wallRot: 90,  label: '좌측 벽 1' },
-  { x: -876, y: -20, z: 0,    wallRot: 90,  label: '좌측 벽 2' },
-  { x: -876, y: -20, z: -520, wallRot: 90,  label: '좌측 벽 3' },
-  { x: -560, y: -20, z: -776, wallRot: 0,   label: '정면 벽 1' },
-  { x: 0,    y: -20, z: -776, wallRot: 0,   label: '정면 벽 2' },
-  { x: 560,  y: -20, z: -776, wallRot: 0,   label: '정면 벽 3' },
-  { x: 876,  y: -20, z: -520, wallRot: -90, label: '우측 벽 1' },
-  { x: 876,  y: -20, z: 0,    wallRot: -90, label: '우측 벽 2' },
-  { x: 876,  y: -20, z: 520,  wallRot: -90, label: '우측 벽 3' }
+  { x: -1116, y: -20, z: 1650,  wallRot: 90 },
+  { x: -1116, y: -20, z: 1100,  wallRot: 90 },
+  { x: -1116, y: -20, z: 550,   wallRot: 90 },
+  { x: -1116, y: -20, z: 0,     wallRot: 90 },
+  { x: -1116, y: -20, z: -550,  wallRot: 90 },
+  { x: -1116, y: -20, z: -1100, wallRot: 90 },
+  { x: -1116, y: -20, z: -1650, wallRot: 90 },
+  { x: -810,  y: -20, z: -1976, wallRot: 0 },
+  { x: -270,  y: -20, z: -1976, wallRot: 0 },
+  { x: 270,   y: -20, z: -1976, wallRot: 0 },
+  { x: 810,   y: -20, z: -1976, wallRot: 0 },
+  { x: 1116,  y: -20, z: -1650, wallRot: -90 },
+  { x: 1116,  y: -20, z: -1100, wallRot: -90 },
+  { x: 1116,  y: -20, z: -550,  wallRot: -90 },
+  { x: 1116,  y: -20, z: 0,     wallRot: -90 },
+  { x: 1116,  y: -20, z: 550,   wallRot: -90 },
+  { x: 1116,  y: -20, z: 1100,  wallRot: -90 },
+  { x: 1116,  y: -20, z: 1650,  wallRot: -90 }
 ];
 const VIEW_DIST = 520;
 const REST_ZOOM = 1.02;
@@ -346,11 +353,9 @@ let camAnim = null;
 let scrollRaf = null;
 let pauseTimer = null;
 let scenarioTimers = [];
-let remainingWorks = [];
-const PLAYABLE_WORKS = ALL_WORKS.filter(w => w.has);
 
-const curCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
-const tgtCam = { x: 0, y: 0, z: 540, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
+const curCam = { x: 0, y: 0, z: 1650, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
+const tgtCam = { x: 0, y: 0, z: 1650, yaw: 0, pitch: 0, zoom: WALK_ZOOM };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -383,24 +388,10 @@ function stopAutoScroll() {
   }
 }
 
-function pickNextNine(resetPool = false) {
+function buildGalleryAll18(shuffle = false) {
   stopAutoScroll();
-  if (resetPool || remainingWorks.length === 0) {
-    const mustIds = new Set(['088', '055', '080', '416']);
-    const mustInclude = PLAYABLE_WORKS.filter(w => mustIds.has(w.n));
-    const others = PLAYABLE_WORKS.filter(w => !mustIds.has(w.n)).sort(() => Math.random() - 0.5);
-    const round1 = [...mustInclude, ...others.slice(0, 9 - mustInclude.length)].sort(() => Math.random() - 0.5);
-    remainingWorks = others.slice(9 - mustInclude.length); // 나머지 8작품
-    picked = round1.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
-  } else {
-    const take = remainingWorks.splice(0, 9);
-    if (take.length < 9) {
-      const used = new Set(take.map(w => w.n));
-      const pad = PLAYABLE_WORKS.filter(w => !used.has(w.n)).sort(() => Math.random() - 0.5).slice(0, 9 - take.length);
-      take.push(...pad);
-    }
-    picked = take.sort(() => Math.random() - 0.5).map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
-  }
+  const list = shuffle ? ALL_WORKS.slice().sort(() => Math.random() - 0.5) : ALL_WORKS.slice();
+  picked = list.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
 
   const roomHtml = `
     <div class="room-ceiling"></div>
@@ -451,7 +442,7 @@ function pickNextNine(resetPool = false) {
   }).join('');
 
   $('#world').innerHTML = `${roomHtml}${slotsHtml}`;
-  curCam.x = 0; curCam.y = 0; curCam.z = 540; curCam.yaw = 0; curCam.pitch = 0; curCam.zoom = WALK_ZOOM;
+  curCam.x = 0; curCam.y = 0; curCam.z = 1650; curCam.yaw = 0; curCam.pitch = 0; curCam.zoom = WALK_ZOOM;
   goToSlot(0);
 }
 
@@ -693,11 +684,7 @@ function startSlowScroll(slotIdx) {
 }
 
 function advanceNext() {
-  if (idx + 1 < picked.length) {
-    goToSlot(idx + 1);
-  } else {
-    pickNextNine(false);
-  }
+  goToSlot((idx + 1) % picked.length);
 }
 
 function goToSlot(nextIdx) {
@@ -827,7 +814,7 @@ $('#world').addEventListener('click', e => {
 
 $('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
 $('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
-$('#rerollBtn').addEventListener('click', () => pickNextNine(true));
+$('#rerollBtn').addEventListener('click', () => buildGalleryAll18(true));
 $('#autoBtn').addEventListener('click', () => {
   autoPlay = !autoPlay;
   $('#autoBtn').classList.toggle('on', autoPlay);
@@ -836,7 +823,7 @@ $('#autoBtn').addEventListener('click', () => {
   else if (!autoPlay) stopAutoScroll();
 });
 
-pickNextNine(true);
+buildGalleryAll18(false);
 </script>
 </body>
 </html>
