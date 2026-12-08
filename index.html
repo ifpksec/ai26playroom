@@ -632,8 +632,8 @@ function goToSlot(nextIdx) {
   };
 
   document.querySelectorAll('.art-slot').forEach((el, i) => el.classList.toggle('active', i === idx));
-  $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · ${s.label} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
-  $('#tourPill').textContent = `${s.label} · ${s.w.team || s.w.rep} 앞으로 이동 중...`;
+  $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
+  $('#tourPill').textContent = `${s.w.team || s.w.rep} 앞으로 이동 중...`;
 }
 
 // Frame-rate independent 3D Camera Loop
