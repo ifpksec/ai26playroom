@@ -39,8 +39,18 @@
     flex: none;
     flex-wrap: wrap;
   }
-  .title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+  .title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; flex-wrap: wrap; }
   .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 800; color: #111827; }
+  .hdr-banner {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #181a1f;
+    color: #fbbf24;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
   .counter { font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
   .counter b { color: #111827; }
   .hdr-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -120,8 +130,26 @@
     pointer-events: none;
   }
   .wall-front { left: -1140px; width: 2280px; transform: translate3d(0, 0, -2000px); }
+  .wall-back  { left: -1140px; width: 2280px; transform: translate3d(0, 0, 2000px) rotateY(180deg); }
   .wall-left  { left: -2000px; width: 4000px; transform: translate3d(-1140px, 0, 0) rotateY(90deg); }
   .wall-right { left: -2000px; width: 4000px; transform: translate3d(1140px, 0, 0) rotateY(-90deg); }
+
+  .wall-banner {
+    position: absolute;
+    left: 50%;
+    top: 44px;
+    transform: translateX(-50%);
+    padding: 12px 42px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+    border: 2px solid rgba(251, 191, 36, 0.65);
+  }
 
   /* White 3-step Pedestal at Center Front Wall */
   .pedestal-group {
@@ -313,6 +341,7 @@
 <body>
 <header>
   <div class="title-wrap">
+    <span class="hdr-banner">제1회 전국 대학생 AI 재무설계 콘테스트</span>
     <h1>🏆 AFPK 영 플래너 챌린지 2026 · PlayRoom</h1>
   </div>
   <div class="counter" id="counter"></div>
@@ -334,26 +363,26 @@ const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김
 const BASE_S = '자료/화면 자료/';
 const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
 
-// Rectangular 3-Walled Gallery: 7 on Left wall + 4 on Front wall + 7 on Right wall = all 18 works
+// Rectangular 4-Walled Gallery: 6 Left + 3 Front + 6 Right + 3 Back = all 18 works (plus center posters on Left & Right)
 const WALL_SLOTS = [
-  { x: -1116, y: -20, z: 1650,  wallRot: 90 },
-  { x: -1116, y: -20, z: 1100,  wallRot: 90 },
-  { x: -1116, y: -20, z: 550,   wallRot: 90 },
-  { x: -1116, y: -20, z: 0,     wallRot: 90 },
-  { x: -1116, y: -20, z: -550,  wallRot: 90 },
-  { x: -1116, y: -20, z: -1100, wallRot: 90 },
-  { x: -1116, y: -20, z: -1650, wallRot: 90 },
-  { x: -810,  y: -20, z: -1976, wallRot: 0 },
-  { x: -270,  y: -20, z: -1976, wallRot: 0 },
-  { x: 270,   y: -20, z: -1976, wallRot: 0 },
-  { x: 810,   y: -20, z: -1976, wallRot: 0 },
-  { x: 1116,  y: -20, z: -1650, wallRot: -90 },
-  { x: 1116,  y: -20, z: -1100, wallRot: -90 },
-  { x: 1116,  y: -20, z: -550,  wallRot: -90 },
-  { x: 1116,  y: -20, z: 0,     wallRot: -90 },
-  { x: 1116,  y: -20, z: 550,   wallRot: -90 },
-  { x: 1116,  y: -20, z: 1100,  wallRot: -90 },
-  { x: 1116,  y: -20, z: 1650,  wallRot: -90 }
+  { x: -1116, y: -10, z: 1650,  wallRot: 90 },
+  { x: -1116, y: -10, z: 1100,  wallRot: 90 },
+  { x: -1116, y: -10, z: 550,   wallRot: 90 },
+  { x: -1116, y: -10, z: -550,  wallRot: 90 },
+  { x: -1116, y: -10, z: -1100, wallRot: 90 },
+  { x: -1116, y: -10, z: -1650, wallRot: 90 },
+  { x: -620,  y: -10, z: -1976, wallRot: 0 },
+  { x: 0,     y: -10, z: -1976, wallRot: 0 },
+  { x: 620,   y: -10, z: -1976, wallRot: 0 },
+  { x: 1116,  y: -10, z: -1650, wallRot: -90 },
+  { x: 1116,  y: -10, z: -1100, wallRot: -90 },
+  { x: 1116,  y: -10, z: -550,  wallRot: -90 },
+  { x: 1116,  y: -10, z: 550,   wallRot: -90 },
+  { x: 1116,  y: -10, z: 1100,  wallRot: -90 },
+  { x: 1116,  y: -10, z: 1650,  wallRot: -90 },
+  { x: 620,   y: -10, z: 1976,  wallRot: 180 },
+  { x: 0,     y: -10, z: 1976,  wallRot: 180 },
+  { x: -620,  y: -10, z: 1976,  wallRot: 180 }
 ];
 const VIEW_DIST = 520;
 const REST_ZOOM = 1.02;
@@ -409,9 +438,24 @@ function buildGalleryAll18(shuffle = false) {
   const roomHtml = `
     <div class="room-ceiling"></div>
     <div class="room-floor"></div>
-    <div class="gallery-wall wall-front"></div>
-    <div class="gallery-wall wall-left"></div>
-    <div class="gallery-wall wall-right"></div>
+    <div class="gallery-wall wall-front"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div></div>
+    <div class="gallery-wall wall-back"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div></div>
+    <div class="gallery-wall wall-left"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div></div>
+    <div class="gallery-wall wall-right"><div class="wall-banner">제1회 전국 대학생 AI 재무설계 콘테스트</div></div>
+    <div class="art-slot" style="transform:translate3d(-1116px, -10px, 0px) rotateY(90deg)">
+      <div class="frame-box" style="cursor:default;">
+        <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
+          <img src="poster.jpg" alt="AFPK 영 플래너 챌린지 2026" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+        </div>
+      </div>
+    </div>
+    <div class="art-slot" style="transform:translate3d(1116px, -10px, 0px) rotateY(-90deg)">
+      <div class="frame-box" style="cursor:default;">
+        <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
+          <img src="poster.jpg" alt="AFPK 영 플래너 챌린지 2026" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+        </div>
+      </div>
+    </div>
     <div class="pedestal-group">
       ${makePedestalCube(-125, 0, 120, 130, 120)}
       ${makePedestalCube(0, 20, 130, 72, 120)}
