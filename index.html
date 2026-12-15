@@ -713,7 +713,8 @@ flatEl.addEventListener('click', e => {
   openSheet(tab.closest('.xl'), picked[idx].w, +tab.dataset.sheet);
 }, true);
 
-const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button' };
+const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button', '055': '#nav a' };
+const NAV_SCROLLERS = { '055': '#main' };
 
 function runNavTour(slotIdx, iframe, selector) {
   const alive = () => autoPlay && idx === slotIdx;
@@ -726,11 +727,13 @@ function runNavTour(slotIdx, iframe, selector) {
   const visit = k => {
     const list = buttons();
     if (k >= list.length) { advanceNext(); return; }
-    const name = [...list[k].childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' ');
+    const name = [...list[k].childNodes].map(n => (n.querySelector && n.querySelector('b') || n).textContent.trim()).filter(Boolean).join(' ');
     list[k].click();
     $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · [${k + 1}/${list.length}] ${name}`;
     later(500, () => {
-      const se = getDoc().scrollingElement;
+      const box = NAV_SCROLLERS[picked[slotIdx].w.n];
+      const se = box ? getDoc().querySelector(box) : getDoc().scrollingElement;
+      se.style.scrollBehavior = 'auto';
       se.scrollTop = 0;
       const max = Math.max(0, se.scrollHeight - se.clientHeight);
       const dur = max > 20 ? Math.min(6000, Math.max(1200, max * 1.8)) : 900;
