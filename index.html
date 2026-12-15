@@ -590,7 +590,7 @@
   <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
 
-<div class="bgm-credit">♪ Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
+<div class="bgm-credit">♪ Xennial · <a href="https://freemusicarchive.org/music/xennial/jazz-x" target="_blank" rel="noopener">Jazz X</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
 
 <audio id="bgm" preload="auto"></audio>
 
@@ -1540,7 +1540,7 @@ function bgmNext() {
     if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
   }
   bgmTrack = bgmQueue.shift();
-  bgm.src = `bgm/0${bgmTrack}.mp3?v=trio3`;
+  bgm.src = `bgm/0${bgmTrack}.mp3?v=xen1`;
 }
 bgmNext();
 bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
