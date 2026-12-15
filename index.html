@@ -651,18 +651,20 @@ function hideFlat() {
   flatEl.classList.remove('on');
 }
 
-function runNavTour(slotIdx, iframe) {
+const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button' };
+
+function runNavTour(slotIdx, iframe, selector) {
   const alive = () => autoPlay && idx === slotIdx;
   const later = (ms, fn) => { scenarioTimers.push(setTimeout(() => { if (alive()) fn(); }, ms)); };
   const getDoc = () => {
     try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
   };
-  const buttons = () => getDoc().querySelectorAll('#steps button[data-act="go"]');
+  const buttons = () => getDoc().querySelectorAll(selector);
 
   const visit = k => {
     const list = buttons();
     if (k >= list.length) { advanceNext(); return; }
-    const name = [...list[k].childNodes].map(n => n.textContent.trim()).join(' ');
+    const name = [...list[k].childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' ');
     list[k].click();
     $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · [${k + 1}/${list.length}] ${name}`;
     later(500, () => {
@@ -683,7 +685,7 @@ function runNavTour(slotIdx, iframe) {
   };
 
   const doc = getDoc();
-  if (doc && doc.querySelector('#steps button')) visit(0);
+  if (doc && doc.querySelector(selector)) visit(0);
   else iframe.addEventListener('load', () => { if (alive()) { stopAutoScroll(); visit(0); } }, { once: true });
 }
 
@@ -1079,8 +1081,8 @@ function startSlowScroll(slotIdx) {
   const imgBox = document.querySelector(`[data-slot-scroll="${slotIdx}"]`);
   const extBox = document.querySelector(`[data-slot-ext="${slotIdx}"]`);
 
-  if (s.w.n === '126' && iframe) {
-    runNavTour(slotIdx, iframe);
+  if (NAV_TOURS[s.w.n] && iframe) {
+    runNavTour(slotIdx, iframe, NAV_TOURS[s.w.n]);
     return;
   }
 
