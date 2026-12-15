@@ -595,7 +595,7 @@
       <button type="button" class="btn" id="jbNext" aria-label="다음 곡">⏭</button>
       <button type="button" class="btn jb-title" id="jbTitle">♪ <span id="jbName"></span> ▾</button>
       <div class="jb-panel" id="jbPanel" hidden>
-        <div class="jb-head">🎹 주크박스 · 재즈 트리오</div>
+        <div class="jb-head">🎹 주크박스 · 재즈</div>
         <ol id="jbList"></ol>
         <label class="jb-vol">🔈 <input type="range" id="jbVol" min="0" max="100" value="40"></label>
       </div>
@@ -611,7 +611,7 @@
   <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
 
-<div class="bgm-credit">♪ The Dan DeChellis Trio · <a href="https://archive.org/details/moving-mountains-r-aw-wav" target="_blank" rel="noopener">Moving Mountains</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></div>
+<div class="bgm-credit">♪ YouTube: <a href="https://youtu.be/XXV9AfI93kU" target="_blank" rel="noopener">Kyoto Alley Jazz</a> · <a href="https://youtu.be/bbNpz3dW23k" target="_blank" rel="noopener">ROSE&amp;LION BGM</a> · <a href="https://youtu.be/n56F4MNKdY4" target="_blank" rel="noopener">재즈기자</a> · <a href="https://youtu.be/DAMA3NN7w94" target="_blank" rel="noopener">Travel Cafe Music</a> · <a href="https://youtu.be/ApPCXX7R0Cc" target="_blank" rel="noopener">Warm Cup Jazz</a></div>
 
 <audio id="bgm" preload="auto"></audio>
 
@@ -1551,7 +1551,7 @@ const bgm = $('#bgm');
 let bgmOff = false;
 bgm.volume = 0.4;
 let bgmQueue = [], bgmTrack = 0, bgmHistory = [];
-const BGM_TRACKS = ['A Distant Memory', 'Inner Waltz', 'Giving Thanks', 'Moving Mountains', 'Never Satisfied'];
+const BGM_TRACKS = ['Kyoto Alley Jazz 1', 'Kyoto Alley Jazz 2', 'Kyoto Alley Jazz 3', 'Kyoto Alley Jazz 4', '집으로 가는 길 1', '집으로 가는 길 2', '집으로 가는 길 3', '에디 히긴스 1', '에디 히긴스 2', 'Lofi Japan Cafe 1', 'Lofi Japan Cafe 2', 'Lofi Japan Cafe 3', 'Cozy Winter Jazz 1', 'Cozy Winter Jazz 2', 'Cozy Winter Jazz 3'];
 const jb = { panel: $('#jbPanel'), list: $('#jbList'), play: $('#jbPlay'), name: $('#jbName') };
 jb.list.innerHTML = BGM_TRACKS.map((t, i) => `<li><button type="button" data-t="${i + 1}">${i + 1}. ${esc(t)}</button></li>`).join('');
 
@@ -1564,7 +1564,7 @@ function jbUpdate() {
 
 function setTrack(n) {
   bgmTrack = n;
-  bgm.src = `bgm/0${n}.mp3?v=dec1`;
+  bgm.src = `bgm/${String(n).padStart(2, '0')}.mp3?v=yt1`;
   jbUpdate();
 }
 
