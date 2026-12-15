@@ -703,8 +703,37 @@ flatEl.addEventListener('click', e => {
   openSheet(tab.closest('.xl'), picked[idx].w, +tab.dataset.sheet);
 }, true);
 
-const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button', '055': '#nav a', '164': 'nav[role="tablist"] button', '080': 'nav.tabs button' };
-const NAV_SCROLLERS = { '055': '#main' };
+const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button', '055': '#nav a', '164': 'nav[role="tablist"] button', '080': 'nav.tabs button', '273': 'nav.kb-nav button', '145': '.modecard' };
+const NAV_SCROLLERS = { '055': '#main', '273': 'main.kb-scroll' };
+const NAV_STEPS = { '145': [
+  ['예비 진단', '#backBtn', '#mQuick'],
+  ['같이 사려면', '#backBtn', '#mCouple'],
+  ['생애 설계 · 소득·자산', '#backBtn', '#mFull', '#demoBtn', '.ps[data-s="1"]'],
+  ['생애 설계 · 결혼', '.ps[data-s="2"]'],
+  ['생애 설계 · 매물', '.ps[data-s="3"]'],
+  ['생애 설계 · 성향', '.ps[data-s="4"]'],
+  ['생애 설계 · 현금흐름', '.ps[data-s="5"]'],
+  ['결과 · 종합 평가', '#nextB', 'button[data-p="pScore"]'],
+  ['결과 · 매물 비교', 'button[data-p="pProps"]'],
+  ['결과 · 결혼·증여·대출', 'button[data-p="pCombo"]'],
+  ['결과 · 저축률', 'button[data-p="pSave"]'],
+  ['결과 · 그래프', 'button[data-p="pChart"]'],
+  ['투자 설계', '#backBtn', '#mInvest'],
+  ['규정·법령 확인', '#backBtn', '#mLaw']
+] };
+
+function navEntries(doc, n, selector) {
+  if (NAV_STEPS[n]) {
+    return NAV_STEPS[n].map(([name, ...steps]) => ({ name, run: () => steps.forEach(q => {
+      const el = doc.querySelector(q);
+      if (el && el.offsetParent !== null && !el.disabled) el.click();
+    }) }));
+  }
+  return [...doc.querySelectorAll(selector)].map(el => ({
+    name: [...el.childNodes].map(c => (c.querySelector && c.querySelector('b') || c).textContent.trim()).filter(Boolean).join(' '),
+    run: () => el.click()
+  }));
+}
 
 function runNavTour(slotIdx, iframe, selector) {
   const alive = () => autoPlay && idx === slotIdx;
@@ -712,17 +741,16 @@ function runNavTour(slotIdx, iframe, selector) {
   const getDoc = () => {
     try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
   };
-  const buttons = () => getDoc().querySelectorAll(selector);
+  const n = picked[slotIdx].w.n;
 
   const visit = k => {
-    const list = buttons();
+    const list = navEntries(getDoc(), n, selector);
     if (k >= list.length) { advanceNext(); return; }
-    const name = [...list[k].childNodes].map(n => (n.querySelector && n.querySelector('b') || n).textContent.trim()).filter(Boolean).join(' ');
-    list[k].click();
-    $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · [${k + 1}/${list.length}] ${name}`;
+    list[k].run();
+    $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · [${k + 1}/${list.length}] ${list[k].name}`;
     later(500, () => {
-      const box = NAV_SCROLLERS[picked[slotIdx].w.n];
-      const se = box ? getDoc().querySelector(box) : getDoc().scrollingElement;
+      const box = NAV_SCROLLERS[n] && getDoc().querySelector(NAV_SCROLLERS[n]);
+      const se = box || getDoc().scrollingElement;
       se.style.scrollBehavior = 'auto';
       se.scrollTop = 0;
       const max = Math.max(0, se.scrollHeight - se.clientHeight);
@@ -739,9 +767,14 @@ function runNavTour(slotIdx, iframe, selector) {
     });
   };
 
+  const start = () => {
+    const win = iframe.contentWindow;
+    win.Element.prototype.scrollIntoView = function () {};
+    visit(0);
+  };
   const doc = getDoc();
-  if (doc && doc.querySelector(selector)) visit(0);
-  else iframe.addEventListener('load', () => { if (alive()) { stopAutoScroll(); visit(0); } }, { once: true });
+  if (doc && doc.querySelector(selector)) start();
+  else iframe.addEventListener('load', () => { if (alive()) { stopAutoScroll(); start(); } }, { once: true });
 }
 
 function buildGalleryAll18(shuffle = false) {
