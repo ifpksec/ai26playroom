@@ -1525,7 +1525,7 @@ function bgmNext() {
     if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
   }
   bgmTrack = bgmQueue.shift();
-  bgm.src = `bgm/0${bgmTrack}.mp3?v=trio`;
+  bgm.src = `bgm/0${bgmTrack}.mp3?v=trio2`;
 }
 bgmNext();
 bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
