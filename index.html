@@ -568,6 +568,17 @@
   .art-slot.title-card .frame-inner img { width: 100%; height: 100%; object-fit: cover !important; }
   .bgm-credit { position: fixed; right: 8px; bottom: 4px; z-index: 70; font-size: 10px; color: #5b6685; background: rgba(255, 255, 255, 0.85); border-radius: 6px; padding: 1px 6px; }
   .bgm-credit a { color: inherit; }
+  .jukebox { position: relative; display: inline-flex; gap: 6px; align-items: center; }
+  .jb-title { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jb-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; width: 270px; padding: 12px; background: #fff; border: 1.5px solid #dce4fc; border-radius: 16px; box-shadow: var(--shadow); color: #14213d; }
+  .jb-panel[hidden] { display: none; }
+  .jb-head { font-weight: 800; margin-bottom: 8px; color: var(--brand); }
+  .jb-panel ol { list-style: none; margin: 0; padding: 0; }
+  .jb-panel li button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
+  .jb-panel li button:hover { background: var(--paper); }
+  .jb-panel li button.on { background: var(--brand); color: #fff; font-weight: 700; }
+  .jb-vol { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .jb-vol input { flex: 1; accent-color: var(--brand); }
 </style>
 </head>
 <body>
@@ -578,7 +589,17 @@
     <button type="button" class="btn" id="prevBtn">◀ 이전</button>
     <button type="button" class="btn" id="nextBtn">▶ 다음</button>
     <button type="button" class="btn on" id="autoBtn">⏸ 자동 관람 중</button>
-    <button type="button" class="btn" id="bgmBtn">🔊 BGM</button>
+    <div class="jukebox" id="jukebox">
+      <button type="button" class="btn" id="jbPrev" aria-label="이전 곡">⏮</button>
+      <button type="button" class="btn on" id="jbPlay" aria-label="재생/일시정지">⏸</button>
+      <button type="button" class="btn" id="jbNext" aria-label="다음 곡">⏭</button>
+      <button type="button" class="btn jb-title" id="jbTitle">♪ <span id="jbName"></span> ▾</button>
+      <div class="jb-panel" id="jbPanel" hidden>
+        <div class="jb-head">🎷 주크박스 · 재즈</div>
+        <ol id="jbList"></ol>
+        <label class="jb-vol">🔈 <input type="range" id="jbVol" min="0" max="100" value="40"></label>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -1529,31 +1550,69 @@ buildGalleryAll18(false);
 const bgm = $('#bgm');
 let bgmOff = false;
 bgm.volume = 0.4;
-let bgmQueue = [], bgmTrack = 0;
+let bgmQueue = [], bgmTrack = 0, bgmHistory = [];
+const BGM_TRACKS = ['Strolling', "Life's Full of Changes", 'When the Flowers Bloom', 'Stray Cat', 'Compliance'];
+const jb = { panel: $('#jbPanel'), list: $('#jbList'), play: $('#jbPlay'), name: $('#jbName') };
+jb.list.innerHTML = BGM_TRACKS.map((t, i) => `<li><button type="button" data-t="${i + 1}">${i + 1}. ${esc(t)}</button></li>`).join('');
+
+function jbUpdate() {
+  jb.name.textContent = BGM_TRACKS[bgmTrack - 1] || '';
+  jb.list.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.t === bgmTrack));
+  jb.play.textContent = bgm.paused ? '▶' : '⏸';
+  jb.play.classList.toggle('on', !bgm.paused);
+}
+
+function setTrack(n) {
+  bgmTrack = n;
+  bgm.src = `bgm/0${n}.mp3?v=xen1`;
+  jbUpdate();
+}
+
 function bgmNext() {
+  if (bgmTrack) bgmHistory.push(bgmTrack);
   if (!bgmQueue.length) {
-    bgmQueue = [1, 2, 3, 4, 5];
+    bgmQueue = BGM_TRACKS.map((_, i) => i + 1);
     for (let i = bgmQueue.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [bgmQueue[i], bgmQueue[j]] = [bgmQueue[j], bgmQueue[i]];
     }
     if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
   }
-  bgmTrack = bgmQueue.shift();
-  bgm.src = `bgm/0${bgmTrack}.mp3?v=xen1`;
+  setTrack(bgmQueue.shift());
 }
 bgmNext();
 bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
+['play', 'pause'].forEach(ev => bgm.addEventListener(ev, jbUpdate));
 function bgmPlay() { if (!bgmOff && bgm.paused) bgm.play().catch(() => {}); }
-function bgmLabel() { $('#bgmBtn').textContent = bgmOff ? '🔇 BGM' : '🔊 BGM'; }
-['pointerdown', 'keydown'].forEach(type => window.addEventListener(type, e => {
-  if (!(e.target.closest && e.target.closest('#bgmBtn'))) bgmPlay();
-}, true));
-$('#bgmBtn').addEventListener('click', () => {
+function bgmLabel() { jbUpdate(); }
+window.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('#jukebox')) return;
+  bgmPlay();
+  jb.panel.hidden = true;
+}, true);
+window.addEventListener('keydown', () => bgmPlay(), true);
+window.addEventListener('blur', () => { jb.panel.hidden = true; });
+$('#jbPlay').addEventListener('click', () => {
   bgmOff = !bgm.paused;
   if (bgmOff) bgm.pause(); else bgm.play().catch(() => {});
-  bgmLabel();
 });
+$('#jbNext').addEventListener('click', () => { bgmOff = false; bgmNext(); bgm.play().catch(() => {}); });
+$('#jbPrev').addEventListener('click', () => {
+  bgmOff = false;
+  if (bgm.currentTime > 3 || !bgmHistory.length) bgm.currentTime = 0;
+  else setTrack(bgmHistory.pop());
+  bgm.play().catch(() => {});
+});
+$('#jbTitle').addEventListener('click', () => { jb.panel.hidden = !jb.panel.hidden; });
+jb.list.addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]');
+  if (!b) return;
+  if (bgmTrack) bgmHistory.push(bgmTrack);
+  bgmOff = false;
+  setTrack(+b.dataset.t);
+  bgm.play().catch(() => {});
+});
+$('#jbVol').addEventListener('input', e => { bgm.volume = e.target.value / 100; });
 bgm.play().catch(err => { if (err.name === 'NotAllowedError') $('#startGate').hidden = false; });
 $('#startGate').addEventListener('click', () => {
   $('#startGate').hidden = true;
