@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
     --ink: #181a1f;
@@ -463,6 +464,76 @@
   }
   .start-gate[hidden] { display: none; }
   .start-gate button { font-size: 28px; padding: 18px 48px; }
+
+  /* Theme: AFPK Young Planner Challenge 2026 film */
+  :root {
+    --brand: #0a3cf0; --brand-deep: #0730c4; --brand-pale: #c5d3fb; --paper: #f5f7fd;
+    --ink: #111318; --sub: #5b6274; --gold: #fad36e;
+    --shadow: 0 10px 28px rgba(10, 60, 240, 0.16);
+  }
+  html, body { background: var(--paper); font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif; }
+  header { background: #fff; backdrop-filter: none; border-bottom: 2px solid #e1e8fc; }
+  .counter, .counter b { color: var(--brand); font-weight: 800; }
+  .btn { border: 1.5px solid var(--brand); color: var(--brand); font-weight: 800; }
+  .btn:hover { background: #eef2ff; }
+  .btn.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .vr-viewport { background: var(--paper); }
+  .gallery-wall {
+    background:
+      radial-gradient(circle at 12% 30%, rgba(197, 211, 251, 0.55) 0 110px, transparent 190px),
+      radial-gradient(circle at 78% 68%, rgba(197, 211, 251, 0.45) 0 140px, transparent 240px),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27760%27%20height%3D%27760%27%3E%3Ctext%20x%3D%27380%27%20y%3D%27610%27%20text-anchor%3D%27middle%27%20font-family%3D%27Arial%20Black%2CArial%27%20font-weight%3D%27900%27%20font-size%3D%27270%27%20fill%3D%27%23d9e2fb%27%3E2026%3C/text%3E%3C/svg%3E") repeat-x center / 760px 760px,
+      linear-gradient(180deg, #e9eefc 0%, #fbfcff 30%, #f5f7fd 84%, #e4eafb 100%);
+  }
+  .room-floor {
+    background:
+      repeating-linear-gradient(90deg, rgba(10, 60, 240, 0.10) 0 2px, transparent 2px 190px),
+      repeating-linear-gradient(0deg, rgba(10, 60, 240, 0.10) 0 2px, transparent 2px 190px),
+      linear-gradient(180deg, #dbe4fd 0%, #eef2fe 45%, #d3defc 100%);
+    box-shadow: inset 0 0 0 44px rgba(10, 60, 240, 0.12), inset 0 0 0 50px var(--brand);
+  }
+  .room-ceiling { background: linear-gradient(180deg, #dfe7fd, #f5f7fd 50%, #dfe7fd); }
+  .floor-logos { background: #fff; box-shadow: 0 0 0 5px var(--brand-pale); border-radius: 60px; }
+  .wall-banner-wrap { background: var(--brand); border: 0; box-shadow: var(--shadow); }
+  .wall-banner-item { color: #fff; font-weight: 900; }
+  .wall-banner-item:nth-child(4n+3) { color: var(--gold); }
+  .wall-banner-dot { background: var(--gold); }
+  .wall-base-wrap { background: #fff; border-color: var(--brand); }
+  .frame-box { border: 0; border-radius: 18px; box-shadow: 0 14px 30px rgba(10, 60, 240, 0.24); }
+  .frame-box::before, .frame-box::after { background: var(--brand-pale); }
+  .art-slot.active .frame-box { box-shadow: 0 0 0 6px var(--brand), 0 16px 34px rgba(10, 60, 240, 0.3); }
+  .frame-inner { border: 0; border-radius: 10px; }
+  .plaque { background: linear-gradient(to top, rgba(7, 48, 196, 0.96) 0%, rgba(10, 60, 240, 0.8) 60%, transparent 100%); }
+  .plaque .p-meta { color: #dbe4ff; }
+  .report-card { background: var(--paper); color: var(--ink); }
+  .report-card b { color: var(--brand); font-size: 22px; font-weight: 900; }
+  .tour-pill { background: var(--brand); color: #fff; font-weight: 800; box-shadow: var(--shadow); backdrop-filter: none; }
+  .flat {
+    background:
+      radial-gradient(circle at 6% 90%, rgba(197, 211, 251, 0.7) 0 80px, transparent 170px),
+      radial-gradient(circle at 96% 8%, rgba(197, 211, 251, 0.7) 0 110px, transparent 220px),
+      var(--paper);
+  }
+  .flat-pane { border: 1.5px solid #dce4fc; border-radius: 20px; box-shadow: var(--shadow); }
+  .flat-head { background: #fff; color: var(--ink); border-bottom: 3px solid var(--brand); }
+  .flat-head .p-meta { color: var(--sub); }
+  .flat-head .p-meta b { color: var(--brand); }
+  .flat-head .p-one { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+  .award-tag { border: 2px solid transparent; }
+  .award-tag.t-a1 { box-shadow: 0 6px 20px rgba(250, 190, 40, 0.6); color: #3a2600; text-shadow: none; }
+  .award-tag.t-a2 { box-shadow: 0 6px 16px rgba(10, 60, 240, 0.45); }
+  .award-tag.t-a3 { box-shadow: 0 4px 12px rgba(10, 60, 240, 0.28); }
+  .award-tag.t-a4 { border-color: var(--brand); color: var(--brand); text-shadow: none; box-shadow: none; }
+  .rb-a1 { background: linear-gradient(90deg, #f3b730, var(--gold) 35%, #fff0b8 50%, var(--gold) 65%, #f3b730); }
+  .rb-a2 { background: linear-gradient(90deg, var(--brand-deep), var(--brand) 40%, #5d82ff 50%, var(--brand) 60%, var(--brand-deep)); }
+  .rb-a3 { background: linear-gradient(90deg, #4a6ff0, #6f8dfa 50%, #4a6ff0); }
+  .rb-a4 { background: var(--brand-pale); }
+  .ribbon.rb-a1 { color: #3a2600; text-shadow: none; }
+  .ribbon.rb-a4 { color: var(--brand); text-shadow: none; border-color: var(--brand); }
+  .xl.web .xl-title { background: var(--brand); }
+  .xl.web .xl-tabs button.on { color: var(--brand); border-bottom-color: var(--brand); }
+  .start-gate { background: rgba(10, 60, 240, 0.94); }
+  .start-gate .btn { border-color: #fff; color: var(--brand); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
 </style>
 </head>
 <body>
