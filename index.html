@@ -559,6 +559,8 @@
   .info-card dt, .info-card dd { margin: 0; padding: .6em .9em; border-bottom: 1px solid #dce4fc; }
   .info-card dt { font-weight: 700; background: var(--paper); }
   @keyframes cardIn { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+  .art-slot.title-card .frame-box { left: -720px; top: -405px; width: 1440px; height: 810px; padding: 36px; border-width: 12px; border-radius: 54px; transform: scale(.3333); }
+  .art-slot.title-card .frame-inner img { width: 100%; height: 100%; object-fit: cover !important; }
 </style>
 </head>
 <body>
@@ -862,14 +864,14 @@ function buildGalleryAll18(shuffle = false) {
   const list = shuffle ? ALL_WORKS.slice().sort(() => Math.random() - 0.5) : ALL_WORKS.slice();
   picked = list.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
 
-  const card = (z, src, alt) => `<div class="art-slot" data-z="${z}" style="transform:translate3d(0px, -10px, ${z}px)">
+  const card = (z, src, alt, cls = '') => `<div class="art-slot ${cls}" data-z="${z}" style="transform:translate3d(0px, -10px, ${z}px)">
       <div class="frame-box" style="cursor:default;">
         <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
           <img src="${src}" alt="${alt}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
         </div>
       </div>
     </div>`;
-  const roomHtml = card(0, 'trophy.jpg', '꿈꾸던 수상이 되었나요~') + card(END_Z, 'poster.jpg', 'AFPK 영 플래너 챌린지 2026');
+  const roomHtml = card(0, 'title.jpg', 'AFPK 영 플래너 챌린지 2026', 'title-card') + card(END_Z, 'poster.jpg', 'AFPK 영 플래너 챌린지 2026');
 
   const slotsHtml = picked.map(s => {
     const { w, i, x, y, z, wallRot } = s;
@@ -1279,7 +1281,7 @@ function goToSlot(nextIdx) {
     onDone: () => { showFlat(idx); startSlowScroll(idx); }
   };
 
-  document.querySelectorAll('.art-slot').forEach((el, i) => el.classList.toggle('active', i === idx));
+  document.querySelectorAll('.art-slot[data-i]').forEach((el, i) => el.classList.toggle('active', i === idx));
   $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
   $('#tourPill').textContent = `${s.w.team || s.w.rep} 앞으로 이동 중...`;
 }
@@ -1309,7 +1311,7 @@ function tick(now) {
       const s = picked[0];
       mountSlotFrame(0);
       Object.assign(tgtCam, { x: end.x, y: end.y, z: end.z, yaw: end.yaw, pitch: 0, zoom: end.zoom || getRestZoom() });
-      document.querySelectorAll('.art-slot').forEach((el, i) => el.classList.toggle('active', i === 0));
+      document.querySelectorAll('.art-slot[data-i]').forEach((el, i) => el.classList.toggle('active', i === 0));
       $('#counter').innerHTML = `<b>1</b> / ${picked.length} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
       showFlat(0);
       startSlowScroll(0);
