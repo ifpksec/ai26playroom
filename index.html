@@ -1337,7 +1337,8 @@ function goToSlot(nextIdx) {
   soloPlay = !autoPlay;
   flybyAnim = null;
   if (!picked.length) return;
-  hideFlat();
+  const manual = !autoPlay;
+  if (!manual) hideFlat();
   idx = (nextIdx + picked.length) % picked.length;
   unmountOtherFrames(new Set([idx]));
   mountSlotFrame(idx);
@@ -1352,6 +1353,16 @@ function goToSlot(nextIdx) {
   const restZoom = getRestZoom();
   tgtCam.x = endX; tgtCam.y = endY; tgtCam.z = endZ; tgtCam.yaw = endYaw; tgtCam.pitch = 0; tgtCam.zoom = restZoom;
 
+  document.querySelectorAll('.art-slot[data-i]').forEach((el, i) => el.classList.toggle('active', i === idx));
+  $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
+  if (manual) {
+    camAnim = null;
+    Object.assign(curCam, tgtCam);
+    showFlat(idx);
+    startSlowScroll(idx);
+    return;
+  }
+
   const dist = Math.hypot(endX - curCam.x, endZ - curCam.z);
   const dur = Math.min(3200, Math.max(1800, 900 + dist * 0.8));
   camAnim = {
@@ -1362,8 +1373,6 @@ function goToSlot(nextIdx) {
     onDone: () => { showFlat(idx); startSlowScroll(idx); }
   };
 
-  document.querySelectorAll('.art-slot[data-i]').forEach((el, i) => el.classList.toggle('active', i === idx));
-  $('#counter').innerHTML = `<b>${idx + 1}</b> / ${picked.length} · YPC2026-${esc(s.w.n)} (${esc(s.w.award)})`;
   $('#tourPill').textContent = `${s.w.team || s.w.rep} 앞으로 이동 중...`;
 }
 
