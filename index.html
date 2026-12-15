@@ -1331,7 +1331,7 @@ bgm.volume = 0.4;
 let bgmQueue = [], bgmTrack = 0;
 function bgmNext() {
   if (!bgmQueue.length) {
-    bgmQueue = [1, 2, 3, 4, 5, 6, 7, 8];
+    bgmQueue = [1, 2, 3];
     for (let i = bgmQueue.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [bgmQueue[i], bgmQueue[j]] = [bgmQueue[j], bgmQueue[i]];
@@ -1339,7 +1339,7 @@ function bgmNext() {
     if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
   }
   bgmTrack = bgmQueue.shift();
-  bgm.src = `bgm/0${bgmTrack}.mp3`;
+  bgm.src = `bgm/0${bgmTrack}.mp3?v=jazz`;
 }
 bgmNext();
 bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
