@@ -1247,30 +1247,36 @@ function startSlowScroll(slotIdx) {
     return;
   }
 
-  let targetEl = imgBox || (iframe ? findScrollableInIframe(iframe) : null);
-  if (targetEl) targetEl.scrollTop = 0;
-
-  const maxScroll = targetEl ? Math.min(2600, Math.max(0, targetEl.scrollHeight - targetEl.clientHeight)) : 0;
-  const scrollDur = (maxScroll > 40 ? Math.min(5800, Math.max(2600, maxScroll * 3.0)) : 2400) * (SCROLL_SLOW[s.w.n] || 1);
-
-  $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
-
-  const t0 = performance.now();
-  function step(now) {
+  const begin = () => {
     if (!playing() || idx !== slotIdx) return;
-    const p = Math.min(1, (now - t0) / scrollDur);
-    if (targetEl && maxScroll > 40) {
-      targetEl.scrollTop = maxScroll * easeInOutSine(p);
-    }
-    if (p < 1) {
-      scrollRaf = requestAnimationFrame(step);
-    } else {
-      pauseTimer = setTimeout(() => {
-        if (playing() && idx === slotIdx) advanceNext();
-      }, 650);
-    }
-  }
-  scrollRaf = requestAnimationFrame(step);
+    const targetEl = imgBox || (iframe ? findScrollableInIframe(iframe) : null);
+    if (targetEl) targetEl.scrollTop = 0;
+    const maxNow = () => targetEl ? Math.max(0, targetEl.scrollHeight - targetEl.clientHeight) : 0;
+    const max0 = maxNow();
+    const scrollDur = (max0 > 40 ? Math.min(60000, Math.max(2600, max0 * 3.0)) : 2400) * (SCROLL_SLOW[s.w.n] || 1);
+
+    $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
+
+    const t0 = performance.now();
+    const step = now => {
+      if (!playing() || idx !== slotIdx) return;
+      const p = Math.min(1, (now - t0) / scrollDur);
+      if (targetEl && maxNow() > 40) targetEl.scrollTop = maxNow() * easeInOutSine(p);
+      if (p < 1) {
+        scrollRaf = requestAnimationFrame(step);
+      } else {
+        pauseTimer = setTimeout(() => {
+          if (playing() && idx === slotIdx) advanceNext();
+        }, 1200);
+      }
+    };
+    scrollRaf = requestAnimationFrame(step);
+  };
+
+  let ready = true;
+  try { const d = iframe && iframe.contentDocument; ready = !iframe || (d.readyState === 'complete' && d.URL !== 'about:blank'); } catch { ready = true; }
+  if (ready) begin();
+  else iframe.addEventListener('load', () => setTimeout(begin, 300), { once: true });
 }
 
 const INFO_CARDS = [{"t": "대학생 첫 AI 재무설계 대회", "lead": "재무설계 6단계를 AI와 함께, 처음부터 끝까지", "tiles": [["949명", "참가 학생"], ["95곳", "참가 대학"], ["478편", "제출 작품"], ["77일", "접수 기간"]], "foot": "의예·수의·체육교육 전공까지. 재무설계는 모두의 생활 역량"}, {"t": "완벽한 계획보다 작동하는 계획", "lead": "우리 가계의 진짜 고민에서 출발", "tiles": [["소득 공백", "정년 후 연금까지"], ["끼인 세대", "부양·교육·노후"], ["청년·주거", "정책상품·내 집"], ["프리랜서", "세금·건강보험"]], "foot": "선택의 기준과 실행의 순서를 세웁니다"}, {"t": "AI는 도구, 판단은 사람", "lead": "도구는 누구나 만듭니다. 차이는 검증에서", "tiles": [["58%", "도구를 직접 제작"], ["93%", "도구 정상 작동"], ["78%", "직접 다시 계산"]], "foot": "고객을 이해하고 행동을 이끄는 전문가가 더 중요해집니다"}, {"t": "협회의 약속", "lead": "AFPK 영 플래너 프로그램", "tiles": [["제2회", "콘테스트 개최 확정"], ["2027.2", "AI 재무설계 캠프"], ["서포터즈", "영 플래너 활동"], ["멘토링", "AFPK 응시료 장학금"]], "foot": "멘토링은 최우수·우수·장려, 응시료 장학금은 수상자 전원"}, {"t": "참가 현황", "lead": "유효 접수 478편 · 18팀 38명 수상", "groups": [{"h": "접수 시기", "bars": [["마감 직전 3일", 79, "79%"], ["마감일 하루", 64, "64%"]]}, {"h": "참가 형태", "bars": [["팀", 53, "253편"], ["개인", 47, "225편"]]}, {"h": "과제 유형", "bars": [["가상 사례", 87, "414편"], ["실제 사례", 13, "64편"]]}], "foot": "2026. 9. 1. ~ 11. 16. · 마감일에만 305편"}, {"t": "AI 활용", "lead": "2개 이상 AI를 함께 쓴 작품 56%", "groups": [{"h": "사용한 AI", "bars": [["Claude", 67, "67%"], ["ChatGPT", 52, "52%"], ["Gemini", 34, "34%"], ["Codex", 15, "15%"]]}, {"h": "AI 답 검증 방법", "bars": [["직접 재계산", 78, "78%"], ["법령·공식 자료", 73, "73%"], ["다른 AI", 21, "21%"]]}], "foot": "복수 응답 · 도구 279건 중 260건 정상 작동"}, {"t": "작품 경향", "lead": "가장 많은 목표는 내 집과 노후", "groups": [{"h": "재무목표", "bars": [["주택 마련", 51, "51%"], ["은퇴·노후", 49, "49%"], ["비상자금", 44, "44%"], ["부채 상환", 28, "28%"], ["결혼 자금", 22, "22%"]]}, {"h": "고객 가구", "bars": [["1인 가구", 42, "42%"], ["자녀 가족", 26, "26%"], ["부부", 13, "13%"], ["부모·형제", 11, "11%"]]}, {"h": "한국형 요소", "bars": [["세제혜택 계좌", 67, "67%"], ["정책 금융", 53, "53%"], ["DSR·LTV", 35, "35%"]]}], "foot": "복수 응답"}];
