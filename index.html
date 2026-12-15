@@ -535,6 +535,15 @@
   .start-gate { background: rgba(10, 60, 240, 0.94); }
   .start-gate .btn { border-color: #fff; color: var(--brand); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
   .art-slot .frame-box::before, .art-slot .frame-box::after { display: none; }
+  .work-nav { position: absolute; top: 0; bottom: 0; left: 0; width: min(300px, 78vw); z-index: 60; overflow-y: auto; overscroll-behavior: contain; padding: 10px; background: rgba(255, 255, 255, 0.97); border-right: 1px solid #dbe4ff; box-shadow: 8px 0 24px rgba(10, 40, 160, 0.12); }
+  .work-nav[hidden] { display: none; }
+  .work-nav button { display: block; width: 100%; margin-bottom: 6px; padding: 8px 10px; text-align: left; font: inherit; border: 1px solid #e3e9fb; border-radius: 10px; background: #fff; color: #14213d; cursor: pointer; }
+  .work-nav button:hover { border-color: var(--brand); }
+  .work-nav button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .work-nav small { display: block; font-size: 11px; opacity: 0.7; margin-bottom: 2px; }
+  .work-nav span { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+  .vr-viewport.with-nav .flat { left: min(300px, 78vw); }
+  .vr-viewport.with-nav .tour-pill { display: none; }
 </style>
 </head>
 <body>
@@ -553,6 +562,7 @@
 <div class="vr-viewport" id="viewport">
   <div class="vr-world" id="world"></div>
   <div class="flat" id="flat"></div>
+  <nav class="work-nav" id="workNav" aria-label="작품 선택" hidden></nav>
   <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
 
@@ -561,7 +571,7 @@
 <div class="start-gate" id="startGate" hidden><button type="button" class="btn">▶ 시작</button></div>
 
 <script>
-const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김율희", "one": "재무설계 6단계 상담 도구(재무비율 진단, 목적별 재원 매칭)", "has": true, "html": "YPC2026-126/index.html", "pdf": "", "imgs": ["YPC2026-126/별도자료_실행화면/YPC2026-126_index_p01.png"]}, {"n": "068", "award": "우수상", "team": "", "rep": "김민", "one": "주택 매수 경로 3가지 비교(즉시매수·대환·특례매수)", "has": true, "html": "YPC2026-068/B안_○○_별도/재무설계_시뮬레이터.html", "pdf": "", "imgs": ["YPC2026-068/별도자료_실행화면/YPC2026-068_재무설계_시뮬레이터_p01.png"]}, {"n": "178", "award": "우수상", "team": "", "rep": "문규민", "one": "프리랜서 재무상태·현금흐름·소득 평탄화", "has": true, "html": "YPC2026-178/원문.html", "pdf": "YPC2026-178/엑셀 화면 (S씨_재무설계_시뮬레이터).pdf", "imgs": ["YPC2026-178/sheets/02.png"], "sheets": ["안내", "가정", "현금흐름", "재무상태표", "재무비율", "과거소득", "소득평탄화", "결혼자금", "은퇴자금", "시나리오", "검증목록", "교차검증"]}, {"n": "055", "award": "장려상", "team": "", "rep": "안석환", "one": "연금 공백기 설계 계산기 + AI 에이전트 실행 기록", "has": true, "html": "YPC2026-055/index.html", "pdf": "", "imgs": ["YPC2026-055/별도자료_실행화면/YPC2026-055_index_p01.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p02.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p03.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p04.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p05.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p06.png"]}, {"n": "129", "award": "장려상", "team": "PHAROS", "rep": "권형우", "one": "챗봇 질문 10개 → 은퇴 준비 진단", "has": true, "html": "", "pdf": "YPC2026-129/PHAROS_Afterfolio 설명 PDF.pdf", "imgs": ["YPC2026-129/sheets/01.png"], "sheets": ["메인", "결과 비교", "은퇴 계획", "계산 기준"], "book": {"title": "afterfolio.vercel.app", "web": true}}, {"n": "164", "award": "장려상", "team": "", "rep": "김주연", "one": "상속세 계산 + AI 답변 검증", "has": true, "html": "YPC2026-164/inheritance_checker.html", "pdf": "", "imgs": ["YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p01.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p02.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p03.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p04.png"]}, {"n": "237", "award": "장려상", "team": "펠로우 쉽", "rep": "김의현", "one": "국민연금 수령 시점·주택연금 개시 나이별 퇴직 후 현금흐름", "has": true, "html": "YPC2026-237/원문.html", "pdf": "", "imgs": []}, {"n": "273", "award": "장려상", "team": "너울너머", "rep": "이세연", "one": "12개월 수입 → 믿고 쓸 수 있는 월급과 부족한 달", "has": true, "html": "YPC2026-273/앱_바로보기.html", "pdf": "YPC2026-273/믿고쓰는돈_앱화면.pdf", "imgs": ["YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p01.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p02.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p03.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p04.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p05.png"]}, {"n": "080", "award": "입선", "team": "SSFP", "rep": "손민규", "one": "AFPK 과목별 7개 탭으로 가정을 바꿔 보는 보고서 계산 도구", "has": true, "html": "YPC2026-080/가계 재무설계 계산 도구.html", "pdf": "", "imgs": ["YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p01.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p02.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p03.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p04.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p05.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p06.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p07.png"]}, {"n": "088", "award": "입선", "team": "첫걸음", "rep": "허유진", "one": "사회초년생 갈림길 5곳을 직접 고르는 게임형 화면", "has": true, "html": "YPC2026-088/팀_B안_첫걸음_○○○_별도.html", "pdf": "", "imgs": ["YPC2026-088/별도자료_실행화면/YPC2026-088_link1_stalwart-smakager-37985e_netli_p01.png", "YPC2026-088/별도자료_실행화면/YPC2026-088_팀_B안_첫걸음___별도_p01.png"]}, {"n": "145", "award": "입선", "team": "에셋파일럿", "rep": "최연승", "one": "살 수 있는 집값·대출·월 상환액 계산", "has": true, "html": "YPC2026-145/에셋파일럿.html", "pdf": "", "imgs": ["YPC2026-145/별도자료_실행화면/YPC2026-145_에셋파일럿_p01.png"]}, {"n": "158", "award": "입선", "team": "", "rep": "박형빈", "one": "사회초년생 1인 가구 부채 정리·전세·결혼·노후 5년 현금흐름 설계", "has": true, "html": "YPC2026-158/원문.html", "pdf": "", "imgs": []}, {"n": "194", "award": "입선", "team": "구이유", "rep": "이수인", "one": "결혼·주택자금 목표 진행률과 계획 대비 차이", "has": true, "html": "YPC2026-194/돈길만_걷자.html", "pdf": "", "imgs": ["YPC2026-194/별도자료_실행화면/YPC2026-194_돈길만_걷자_p01.png", "YPC2026-194/별도자료_실행화면/YPC2026-194_보증금회수_주택매입_시뮬레이터_p01.png"]}, {"n": "230", "award": "입선", "team": "첫월급 설계실", "rep": "백윤", "one": "생활 사건 입력 → 바뀌는 가정을 찾아 재계산", "has": true, "html": "YPC2026-230/B안_첫월급 설계실_별도_재설계에이전트_로컬.html", "pdf": "", "imgs": ["YPC2026-230/별도자료_실행화면/YPC2026-230_B안_첫월급_설계실_별도_재설계에이전트_로컬_p01.png"]}, {"n": "254", "award": "입선", "team": "재무설계잘하조", "rep": "오준성", "one": "부모 장기요양 가구의 감당 가능한 돌봄비 계산", "has": true, "html": "", "pdf": "", "imgs": ["YPC2026-254/sheets/02.png"], "sheets": ["① 상담정보 확인", "② 재무진단·돌봄 충격", "③ 대안 비교·검증·경보"], "book": {"title": "K-Family Cascade AI", "web": true}}, {"n": "412", "award": "입선", "team": "EGADIM6", "rep": "김대웅", "one": "자영업자 과세유형·종합소득세·건보료 계산", "has": true, "html": "YPC2026-412/index.html", "pdf": "", "imgs": ["YPC2026-412/별도자료_실행화면/YPC2026-412_index_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p02.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p03.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p04.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p05.png"]}, {"n": "416", "award": "입선", "team": "돈워리어", "rep": "조서진", "one": "설계사용 고객 관리 + 내 집 마련 자금 진행률", "has": true, "html": "YPC2026-416/돈워리어.html", "pdf": "", "imgs": ["YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p03.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p04.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p05.png"]}, {"n": "426", "award": "입선", "team": "", "rep": "강지훈", "one": "시나리오별 대출 가능액·필요 자금", "has": true, "html": "YPC2026-426/index.html", "pdf": "", "imgs": ["YPC2026-426/별도자료_실행화면/YPC2026-426_index_p01.png"]}];
+const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김율희", "one": "돈에 이름표 붙이기: 27세 직장인의 목적별 자산 설계", "has": true, "html": "YPC2026-126/index.html", "pdf": "", "imgs": ["YPC2026-126/별도자료_실행화면/YPC2026-126_index_p01.png"]}, {"n": "068", "award": "우수상", "team": "", "rep": "김민", "one": "출산이 먼저일까, 집이 먼저일까: 부산 신혼부부의 주택 구입 시점", "has": true, "html": "YPC2026-068/B안_○○_별도/재무설계_시뮬레이터.html", "pdf": "", "imgs": ["YPC2026-068/별도자료_실행화면/YPC2026-068_재무설계_시뮬레이터_p01.png"]}, {"n": "178", "award": "우수상", "team": "", "rep": "문규민", "one": "들쭉날쭉한 수입에 월급 만들기: 프리랜서 디자이너의 소득 평탄화", "has": true, "html": "YPC2026-178/원문.html", "pdf": "YPC2026-178/엑셀 화면 (S씨_재무설계_시뮬레이터).pdf", "imgs": ["YPC2026-178/sheets/02.png"], "sheets": ["안내", "가정", "현금흐름", "재무상태표", "재무비율", "과거소득", "소득평탄화", "결혼자금", "은퇴자금", "시나리오", "검증목록", "교차검증"]}, {"n": "055", "award": "장려상", "team": "", "rep": "안석환", "one": "연금까지 60개월, 다리를 놓다: 50대 샌드위치 가구의 은퇴 설계", "has": true, "html": "YPC2026-055/index.html", "pdf": "", "imgs": ["YPC2026-055/별도자료_실행화면/YPC2026-055_index_p01.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p02.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p03.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p04.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p05.png", "YPC2026-055/별도자료_실행화면/YPC2026-055_index_p06.png"]}, {"n": "129", "award": "장려상", "team": "PHAROS", "rep": "권형우", "one": "정년 후 48개월의 소득 공백: 59세 가장의 은퇴 현금흐름", "has": true, "html": "", "pdf": "YPC2026-129/PHAROS_Afterfolio 설명 PDF.pdf", "imgs": ["YPC2026-129/sheets/01.png"], "sheets": ["메인", "결과 비교", "은퇴 계획", "계산 기준"], "book": {"title": "afterfolio.vercel.app", "web": true}}, {"n": "164", "award": "장려상", "team": "", "rep": "김주연", "one": "조부의 상속을 나의 노후로: 상속세 검산과 은퇴 재원 재구성", "has": true, "html": "YPC2026-164/inheritance_checker.html", "pdf": "", "imgs": ["YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p01.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p02.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p03.png", "YPC2026-164/별도자료_실행화면/YPC2026-164_inheritance_checker_p04.png"]}, {"n": "237", "award": "장려상", "team": "펠로우 쉽", "rep": "김의현", "one": "국민연금은 67세에: 58세 부부의 수령 시점과 인출 순서", "has": true, "html": "YPC2026-237/원문.html", "pdf": "", "imgs": []}, {"n": "273", "award": "장려상", "team": "너울너머", "rep": "이세연", "one": "평균 월급의 함정: 대학생 크리에이터의 취업·전업 비교", "has": true, "html": "YPC2026-273/앱_바로보기.html", "pdf": "YPC2026-273/믿고쓰는돈_앱화면.pdf", "imgs": ["YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p01.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p02.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p03.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p04.png", "YPC2026-273/별도자료_실행화면/YPC2026-273_앱_바로보기_p05.png"]}, {"n": "080", "award": "입선", "team": "SSFP", "rep": "손민규", "one": "9억 내 집과 조기퇴직 대비: 30대 맞벌이 가구의 종합 설계", "has": true, "html": "YPC2026-080/가계 재무설계 계산 도구.html", "pdf": "", "imgs": ["YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p01.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p02.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p03.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p04.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p05.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p06.png", "YPC2026-080/별도자료_실행화면/YPC2026-080_가계_재무설계_계산_도구_p07.png"]}, {"n": "088", "award": "입선", "team": "첫걸음", "rep": "허유진", "one": "빚 갚기, 포기 대신 순서: 사회초년생의 첫 재무설계", "has": true, "html": "YPC2026-088/팀_B안_첫걸음_○○○_별도.html", "pdf": "", "imgs": ["YPC2026-088/별도자료_실행화면/YPC2026-088_link1_stalwart-smakager-37985e_netli_p01.png", "YPC2026-088/별도자료_실행화면/YPC2026-088_팀_B안_첫걸음___별도_p01.png"]}, {"n": "145", "award": "입선", "team": "에셋파일럿", "rep": "최연승", "one": "25세, 서울 첫 집은 언제: 매수 시점과 대출 규모 설계", "has": true, "html": "YPC2026-145/에셋파일럿.html", "pdf": "", "imgs": ["YPC2026-145/별도자료_실행화면/YPC2026-145_에셋파일럿_p01.png"]}, {"n": "158", "award": "입선", "team": "", "rep": "박형빈", "one": "적금은 넣는데 빚은 그대로: 29세 직장인의 5년 현금흐름", "has": true, "html": "YPC2026-158/원문.html", "pdf": "", "imgs": []}, {"n": "194", "award": "입선", "team": "구이유", "rep": "이수인", "one": "전세사기 그 후: 결혼·내 집·노후를 다시 세우다", "has": true, "html": "YPC2026-194/돈길만_걷자.html", "pdf": "", "imgs": ["YPC2026-194/별도자료_실행화면/YPC2026-194_돈길만_걷자_p01.png", "YPC2026-194/별도자료_실행화면/YPC2026-194_보증금회수_주택매입_시뮬레이터_p01.png"]}, {"n": "230", "award": "입선", "team": "첫월급 설계실", "rep": "백윤", "one": "삶이 바뀌면 설계도 다시: 생활 사건에 맞춘 재설계 에이전트", "has": true, "html": "YPC2026-230/B안_첫월급 설계실_별도_재설계에이전트_로컬.html", "pdf": "", "imgs": ["YPC2026-230/별도자료_실행화면/YPC2026-230_B안_첫월급_설계실_별도_재설계에이전트_로컬_p01.png"]}, {"n": "254", "award": "입선", "team": "재무설계잘하조", "rep": "오준성", "one": "부모 돌봄비, 어디까지 감당할까: 50대 끼인 세대의 설계", "has": true, "html": "", "pdf": "", "imgs": ["YPC2026-254/sheets/02.png"], "sheets": ["① 상담정보 확인", "② 재무진단·돌봄 충격", "③ 대안 비교·검증·경보"], "book": {"title": "K-Family Cascade AI", "web": true}}, {"n": "412", "award": "입선", "team": "EGADIM6", "rep": "김대웅", "one": "매출은 그대로, 남는 돈은?: 28세 미용실 원장의 세금·노후", "has": true, "html": "YPC2026-412/index.html", "pdf": "", "imgs": ["YPC2026-412/별도자료_실행화면/YPC2026-412_index_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p01.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p02.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p03.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p04.png", "YPC2026-412/별도자료_실행화면/YPC2026-412_link1_meek-bombolone-66ad77_netlify_p05.png"]}, {"n": "416", "award": "입선", "team": "돈워리어", "rep": "조서진", "one": "출산·이사가 겹친 해: 맞벌이 부부의 33평 내 집 마련", "has": true, "html": "YPC2026-416/돈워리어.html", "pdf": "", "imgs": ["YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_돈워리어_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p01.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p02.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p03.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p04.png", "YPC2026-416/별도자료_실행화면/YPC2026-416_재무설계_돈워리_p05.png"]}, {"n": "426", "award": "입선", "team": "", "rep": "강지훈", "one": "졸업 전에 그리는 10억 원대 내 집: 대학생의 자금 계획", "has": true, "html": "YPC2026-426/index.html", "pdf": "", "imgs": ["YPC2026-426/별도자료_실행화면/YPC2026-426_index_p01.png"]}];
 const BASE_S = '자료/화면 자료/';
 const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
 
@@ -703,6 +713,7 @@ function unmountOtherFrames(keepSet) {
 
 function showFlat(slotIdx) {
   mountSlotFrame(slotIdx);
+  markWorkNav();
   flatEl.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('on', +p.dataset.pane === slotIdx));
   flatEl.classList.add('on');
 }
@@ -1312,13 +1323,43 @@ $('#world').addEventListener('click', e => {
   goToSlot(+box.dataset.i);
 });
 
+const workNav = $('#workNav');
+['pointerdown', 'wheel', 'click'].forEach(t => workNav.addEventListener(t, e => e.stopPropagation()));
+
+function markWorkNav() {
+  workNav.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.go === idx));
+}
+
+function renderWorkNav() {
+  workNav.innerHTML = picked.map(({ w }, i) => `<button type="button" data-go="${i}">
+      <small>${i + 1}. ${esc(w.award)} · ${esc(w.team || w.rep)}</small>
+      <span>${esc(w.one)}</span>
+    </button>`).join('');
+  markWorkNav();
+}
+
+function showWorkNav(on) {
+  if (on) renderWorkNav();
+  workNav.hidden = !on;
+  $('#viewport').classList.toggle('with-nav', on);
+  if (on) workNav.querySelector('button.on')?.scrollIntoView({ block: 'nearest' });
+}
+
+workNav.addEventListener('click', e => {
+  const b = e.target.closest('button[data-go]');
+  if (!b) return;
+  goToSlot(+b.dataset.go);
+  markWorkNav();
+});
+
 $('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
 $('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
-$('#rerollBtn').addEventListener('click', () => buildGalleryAll18(true));
+$('#rerollBtn').addEventListener('click', () => { buildGalleryAll18(true); if (!autoPlay) renderWorkNav(); });
 $('#autoBtn').addEventListener('click', () => {
   autoPlay = !autoPlay;
   $('#autoBtn').classList.toggle('on', autoPlay);
   $('#autoBtn').textContent = autoPlay ? '⏸ 자동 관람 중' : '▶ 자동 관람 재개';
+  showWorkNav(!autoPlay);
   if (autoPlay && !camAnim) startSlowScroll(idx);
   else if (!autoPlay) stopAutoScroll();
 });
