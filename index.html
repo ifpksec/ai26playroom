@@ -555,7 +555,7 @@
   <div class="tour-pill" id="tourPill">전시실 입장 중...</div>
 </div>
 
-<audio id="bgm" src="bgm.mp3?v=cc0" autoplay loop preload="auto"></audio>
+<audio id="bgm" preload="auto"></audio>
 
 <div class="start-gate" id="startGate" hidden><button type="button" class="btn">▶ 시작</button></div>
 
@@ -1415,6 +1415,21 @@ buildGalleryAll18(false);
 const bgm = $('#bgm');
 let bgmOff = false;
 bgm.volume = 0.4;
+let bgmQueue = [], bgmTrack = 0;
+function bgmNext() {
+  if (!bgmQueue.length) {
+    bgmQueue = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (let i = bgmQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bgmQueue[i], bgmQueue[j]] = [bgmQueue[j], bgmQueue[i]];
+    }
+    if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
+  }
+  bgmTrack = bgmQueue.shift();
+  bgm.src = `bgm/0${bgmTrack}.mp3`;
+}
+bgmNext();
+bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
 function bgmPlay() { if (!bgmOff && bgm.paused) bgm.play().catch(() => {}); }
 function bgmLabel() { $('#bgmBtn').textContent = bgmOff ? '🔇 BGM' : '🔊 BGM'; }
 ['pointerdown', 'keydown'].forEach(type => window.addEventListener(type, e => {
