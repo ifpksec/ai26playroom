@@ -595,7 +595,7 @@
       <button type="button" class="btn" id="jbNext" aria-label="다음 곡">⏭</button>
       <button type="button" class="btn jb-title" id="jbTitle">♪ <span id="jbName"></span> ▾</button>
       <div class="jb-panel" id="jbPanel" hidden>
-        <div class="jb-head">🎷 주크박스 · 재즈</div>
+        <div class="jb-head">🎹 주크박스 · 재즈 트리오</div>
         <ol id="jbList"></ol>
         <label class="jb-vol">🔈 <input type="range" id="jbVol" min="0" max="100" value="40"></label>
       </div>
@@ -611,7 +611,7 @@
   <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
 
-<div class="bgm-credit">♪ Xennial · <a href="https://freemusicarchive.org/music/xennial/jazz-x" target="_blank" rel="noopener">Jazz X</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
+<div class="bgm-credit">♪ The Dan DeChellis Trio · <a href="https://archive.org/details/moving-mountains-r-aw-wav" target="_blank" rel="noopener">Moving Mountains</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></div>
 
 <audio id="bgm" preload="auto"></audio>
 
@@ -1551,7 +1551,7 @@ const bgm = $('#bgm');
 let bgmOff = false;
 bgm.volume = 0.4;
 let bgmQueue = [], bgmTrack = 0, bgmHistory = [];
-const BGM_TRACKS = ['Strolling', "Life's Full of Changes", 'When the Flowers Bloom', 'Stray Cat', 'Compliance'];
+const BGM_TRACKS = ['A Distant Memory', 'Inner Waltz', 'Giving Thanks', 'Moving Mountains', 'Never Satisfied'];
 const jb = { panel: $('#jbPanel'), list: $('#jbList'), play: $('#jbPlay'), name: $('#jbName') };
 jb.list.innerHTML = BGM_TRACKS.map((t, i) => `<li><button type="button" data-t="${i + 1}">${i + 1}. ${esc(t)}</button></li>`).join('');
 
@@ -1564,7 +1564,7 @@ function jbUpdate() {
 
 function setTrack(n) {
   bgmTrack = n;
-  bgm.src = `bgm/0${n}.mp3?v=xen1`;
+  bgm.src = `bgm/0${n}.mp3?v=dec1`;
   jbUpdate();
 }
 
