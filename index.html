@@ -543,7 +543,7 @@
   .work-nav small { display: block; font-size: 11px; opacity: 0.7; margin-bottom: 2px; }
   .work-nav span { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
   .vr-viewport.with-nav .flat { left: min(300px, 78vw); }
-  .vr-viewport.with-nav .tour-pill { display: none; }
+  .vr-viewport.with-nav .tour-pill { left: calc(50% + min(150px, 39vw)); }
   .info-card { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px 20px 56px; cursor: pointer; background: var(--paper); }
   .info-card[hidden] { display: none; }
   .info-card { padding: 10px 12px 52px; }
@@ -619,6 +619,8 @@ function getRestZoom() {
 let picked = [];
 let idx = 0;
 let autoPlay = true;
+let soloPlay = false;
+const playing = () => autoPlay || soloPlay;
 let camAnim = null;
 let flybyAnim = null;
 let loopCount = 0;
@@ -761,7 +763,7 @@ function openSheet(box, w, k) {
 
 function runSheetTour(slotIdx, box) {
   const { w } = picked[slotIdx];
-  const alive = () => autoPlay && idx === slotIdx;
+  const alive = () => playing() && idx === slotIdx;
   const later = (ms, fn) => { scenarioTimers.push(setTimeout(() => { if (alive()) fn(); }, ms)); };
   const body = box.querySelector('.xl-body');
   const img = body.querySelector('img');
@@ -816,7 +818,7 @@ function navEntries(doc, n, selector) {
 }
 
 function runNavTour(slotIdx, iframe, selector) {
-  const alive = () => autoPlay && idx === slotIdx;
+  const alive = () => playing() && idx === slotIdx;
   const later = (ms, fn) => { scenarioTimers.push(setTimeout(() => { if (alive()) fn(); }, ms)); };
   const getDoc = () => {
     try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
@@ -961,7 +963,7 @@ function goToEnding() {
     onDone: () => {
       Object.assign(tgtCam, { x: 0, y: -10, z: END_Z + VIEW_DIST, yaw: 0, pitch: 0, zoom: REST_CARD });
       pauseTimer = setTimeout(() => {
-        if (!autoPlay) return;
+        if (!playing()) return;
         loopCount++;
         startOpeningFlyby();
       }, 4000);
@@ -989,7 +991,7 @@ function findScrollableInIframe(iframe) {
 }
 
 function runAssetScenario(slotIdx, iframe) {
-  const alive = () => autoPlay && idx === slotIdx;
+  const alive = () => playing() && idx === slotIdx;
   const later = (ms, fn) => { scenarioTimers.push(setTimeout(() => { if (alive()) fn(); }, ms)); };
   const getDoc = () => {
     try { return iframe.contentDocument || iframe.contentWindow.document; } catch { return null; }
@@ -1053,7 +1055,7 @@ function runAssetScenario(slotIdx, iframe) {
 function runFirstStepScenarios(slotIdx, iframe) {
   const schedule = (ms, fn) => {
     const id = setTimeout(() => {
-      if (!autoPlay || idx !== slotIdx) return;
+      if (!playing() || idx !== slotIdx) return;
       fn();
     }, ms);
     scenarioTimers.push(id);
@@ -1123,7 +1125,7 @@ function runFirstStepScenarios(slotIdx, iframe) {
     });
     step(1450, d => clickSel(d, '.jbtn[data-v="check"]'));
     step(1250, () => {
-      if (autoPlay && idx === slotIdx) advanceNext();
+      if (playing() && idx === slotIdx) advanceNext();
     });
   };
 
@@ -1132,7 +1134,7 @@ function runFirstStepScenarios(slotIdx, iframe) {
     start();
   } else {
     iframe.addEventListener('load', () => {
-      if (autoPlay && idx === slotIdx) start();
+      if (playing() && idx === slotIdx) start();
     }, { once: true });
   }
 }
@@ -1140,7 +1142,7 @@ function runFirstStepScenarios(slotIdx, iframe) {
 function runDonWorryScenarios(slotIdx, iframe) {
   const schedule = (ms, fn) => {
     const id = setTimeout(() => {
-      if (!autoPlay || idx !== slotIdx) return;
+      if (!playing() || idx !== slotIdx) return;
       fn();
     }, ms);
     scenarioTimers.push(id);
@@ -1197,7 +1199,7 @@ function runDonWorryScenarios(slotIdx, iframe) {
     });
     step(1100, (d, w) => smoothScrollWin(w, 420));
     step(1400, () => {
-      if (autoPlay && idx === slotIdx) advanceNext();
+      if (playing() && idx === slotIdx) advanceNext();
     });
   };
 
@@ -1206,14 +1208,14 @@ function runDonWorryScenarios(slotIdx, iframe) {
     start();
   } else {
     iframe.addEventListener('load', () => {
-      if (autoPlay && idx === slotIdx) start();
+      if (playing() && idx === slotIdx) start();
     }, { once: true });
   }
 }
 
 function startSlowScroll(slotIdx) {
   stopAutoScroll();
-  if (!autoPlay) return;
+  if (!playing()) return;
   const s = picked[slotIdx];
   if (!s) return;
 
@@ -1255,7 +1257,7 @@ function startSlowScroll(slotIdx) {
 
   const t0 = performance.now();
   function step(now) {
-    if (!autoPlay || idx !== slotIdx) return;
+    if (!playing() || idx !== slotIdx) return;
     const p = Math.min(1, (now - t0) / scrollDur);
     if (targetEl && maxScroll > 40) {
       targetEl.scrollTop = maxScroll * easeInOutSine(p);
@@ -1264,7 +1266,7 @@ function startSlowScroll(slotIdx) {
       scrollRaf = requestAnimationFrame(step);
     } else {
       pauseTimer = setTimeout(() => {
-        if (autoPlay && idx === slotIdx) advanceNext();
+        if (playing() && idx === slotIdx) advanceNext();
       }, 650);
     }
   }
@@ -1308,6 +1310,11 @@ function showInfoCard(done) {
 }
 
 function advanceNext() {
+  if (!autoPlay) {
+    soloPlay = false;
+    $('#tourPill').textContent = '재생 완료 · 목록에서 다른 작품을 고르세요';
+    return;
+  }
   worksSinceCard++;
   if (autoPlay && (worksSinceCard >= 4 || (worksSinceCard >= 2 && Math.random() < 0.5))) {
     worksSinceCard = 0;
@@ -1327,6 +1334,7 @@ function goNext() {
 
 function goToSlot(nextIdx) {
   stopAutoScroll();
+  soloPlay = !autoPlay;
   flybyAnim = null;
   if (!picked.length) return;
   hideFlat();
@@ -1492,6 +1500,7 @@ $('#prevBtn').addEventListener('click', () => goToSlot(idx - 1));
 $('#nextBtn').addEventListener('click', () => goToSlot(idx + 1));
 $('#autoBtn').addEventListener('click', () => {
   autoPlay = !autoPlay;
+  soloPlay = false;
   if (!autoPlay && cardTimer) { hideInfoCard(); showFlat(idx); }
   $('#autoBtn').classList.toggle('on', autoPlay);
   $('#autoBtn').textContent = autoPlay ? '⏸ 자동 관람 중' : '▶ 자동 관람 재개';
