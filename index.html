@@ -534,6 +534,7 @@
   .xl.web .xl-tabs button.on { color: var(--brand); border-bottom-color: var(--brand); }
   .start-gate { background: rgba(10, 60, 240, 0.94); }
   .start-gate .btn { border-color: #fff; color: var(--brand); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
+  .art-slot .frame-box::before, .art-slot .frame-box::after { display: none; }
 </style>
 </head>
 <body>
@@ -552,7 +553,7 @@
 <div class="vr-viewport" id="viewport">
   <div class="vr-world" id="world"></div>
   <div class="flat" id="flat"></div>
-  <div class="tour-pill" id="tourPill">전시실 입장 중...</div>
+  <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
 
 <audio id="bgm" preload="auto"></audio>
@@ -564,27 +565,10 @@ const ALL_WORKS = [{"n": "126", "award": "최우수상", "team": "", "rep": "김
 const BASE_S = '자료/화면 자료/';
 const RB_CLS = { '최우수상': 'rb-a1', '우수상': 'rb-a2', '장려상': 'rb-a3', '입선': 'rb-a4' };
 
-// Rectangular 4-Walled Gallery: 6 Left + 3 Front + 6 Right + 3 Back = all 18 works (plus center posters on Left & Right)
-const WALL_SLOTS = [
-  { x: -1116, y: -10, z: 1650,  wallRot: 90 },
-  { x: -1116, y: -10, z: 1100,  wallRot: 90 },
-  { x: -1116, y: -10, z: 550,   wallRot: 90 },
-  { x: -1116, y: -10, z: -550,  wallRot: 90 },
-  { x: -1116, y: -10, z: -1100, wallRot: 90 },
-  { x: -1116, y: -10, z: -1650, wallRot: 90 },
-  { x: -620,  y: -10, z: -1976, wallRot: 0 },
-  { x: 0,     y: -10, z: -1976, wallRot: 0 },
-  { x: 620,   y: -10, z: -1976, wallRot: 0 },
-  { x: 1116,  y: -10, z: -1650, wallRot: -90 },
-  { x: 1116,  y: -10, z: -1100, wallRot: -90 },
-  { x: 1116,  y: -10, z: -550,  wallRot: -90 },
-  { x: 1116,  y: -10, z: 550,   wallRot: -90 },
-  { x: 1116,  y: -10, z: 1100,  wallRot: -90 },
-  { x: 1116,  y: -10, z: 1650,  wallRot: -90 },
-  { x: 620,   y: -10, z: 1976,  wallRot: 180 },
-  { x: 0,     y: -10, z: 1976,  wallRot: 180 },
-  { x: -620,  y: -10, z: 1976,  wallRot: 180 }
-];
+// Works float one after another along a straight path into open space
+const GAP = 1500;
+const WALL_SLOTS = Array.from({ length: 18 }, (_, i) => ({ x: i % 2 ? 260 : -260, y: -10, z: -(i + 1) * GAP, wallRot: 0 }));
+const END_Z = -19 * GAP;
 const VIEW_DIST = 440;
 const WALK_ZOOM = 0.72;
 function getRestZoom() {
@@ -638,22 +622,6 @@ function stopAutoScroll() {
     scenarioTimers.forEach(t => clearTimeout(t));
     scenarioTimers = [];
   }
-}
-
-function makeBannerWrap(pairs) {
-  const items = [];
-  for (let k = 0; k < pairs; k++) {
-    items.push('<span class="wall-banner-item">제1회 전국 대학생 AI 재무설계 콘테스트</span><span class="wall-banner-dot"></span><span class="wall-banner-item">AFPK 영 플래너 챌린지 2026</span><span class="wall-banner-dot"></span>');
-  }
-  return `<div class="wall-banner-wrap">${items.join('')}</div>`;
-}
-
-function makeLogoWrap(pairs) {
-  const items = [];
-  for (let k = 0; k < pairs; k++) {
-    items.push('<img src="logo_ifpk.png" alt="IFPK"><img src="logo_afpk.png" alt="AFPK">');
-  }
-  return `<div class="wall-base-wrap">${items.join('')}</div>`;
 }
 
 function buildPreviewHtml(s) {
@@ -852,44 +820,21 @@ function buildGalleryAll18(shuffle = false) {
   const list = shuffle ? ALL_WORKS.slice().sort(() => Math.random() - 0.5) : ALL_WORKS.slice();
   picked = list.map((w, i) => ({ w, i, ...WALL_SLOTS[i] }));
 
-  const roomHtml = `
-    <div class="room-ceiling"></div>
-    <div class="room-floor">
-      <div class="floor-logos" style="top:1150px;">
-        <img src="logo_ifpk.png" alt="IFPK 한국재무설계협회">
-        <img src="logo_afpk.png" alt="AFPK">
-      </div>
-      <div class="floor-logos" style="top:2650px;transform:translateX(-50%) rotate(180deg);">
-        <img src="logo_ifpk.png" alt="IFPK 한국재무설계협회">
-        <img src="logo_afpk.png" alt="AFPK">
-      </div>
-    </div>
-    <div class="gallery-wall wall-front">${makeBannerWrap(2)}${makeLogoWrap(4)}</div>
-    <div class="gallery-wall wall-back">${makeBannerWrap(2)}${makeLogoWrap(4)}</div>
-    <div class="gallery-wall wall-left">${makeBannerWrap(3)}${makeLogoWrap(7)}</div>
-    <div class="gallery-wall wall-right">${makeBannerWrap(3)}${makeLogoWrap(7)}</div>
-    <div class="art-slot" style="transform:translate3d(-1116px, -10px, 0px) rotateY(90deg)">
+  const card = (z, src, alt) => `<div class="art-slot" data-z="${z}" style="transform:translate3d(0px, -10px, ${z}px)">
       <div class="frame-box" style="cursor:default;">
         <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
-          <img src="trophy.jpg" alt="꿈꾸던 수상이 되었나요~" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
+          <img src="${src}" alt="${alt}" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
         </div>
       </div>
-    </div>
-    <div class="art-slot" style="transform:translate3d(1116px, -10px, 0px) rotateY(-90deg)">
-      <div class="frame-box" style="cursor:default;">
-        <div class="frame-inner" style="display:flex;align-items:center;justify-content:center;background:#fff;">
-          <img src="poster.jpg" alt="AFPK 영 플래너 챌린지 2026" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">
-        </div>
-      </div>
-    </div>
-  `;
+    </div>`;
+  const roomHtml = card(0, 'trophy.jpg', '꿈꾸던 수상이 되었나요~') + card(END_Z, 'poster.jpg', 'AFPK 영 플래너 챌린지 2026');
 
   const slotsHtml = picked.map(s => {
     const { w, i, x, y, z, wallRot } = s;
     const rb = RB_CLS[w.award] || 'rb-a4';
     const who = w.team ? `${w.team} (${w.rep})` : w.rep;
 
-    return `<div class="art-slot" data-i="${i}" style="transform:translate3d(${x}px, ${y}px, ${z}px) rotateY(${wallRot}deg)">
+    return `<div class="art-slot" data-i="${i}" data-z="${z}" style="transform:translate3d(${x}px, ${y}px, ${z}px) rotateY(${wallRot}deg)">
       <div class="frame-box" data-i="${i}">
         <div class="frame-inner">
           <div class="ribbon-wrap ${rb.replace('rb-', 't-')}"><div class="ribbon ${rb}">${tagText(w.award)}</div></div>
@@ -904,99 +849,77 @@ function buildGalleryAll18(shuffle = false) {
   }).join('');
 
   $('#world').innerHTML = `${roomHtml}${slotsHtml}`;
+  depthEls = [...document.querySelectorAll('#world .art-slot')].map(el => ({ el, z: +el.dataset.z, op: -1 }));
   loopCount = 0;
   startOpeningFlyby(0);
 }
 
-function evalGazeFlyby(u, startCam, startLook, endCam, endLook, startZoom, arcX, arcZ) {
-  const w = Math.sin(Math.PI * u);
-  const x = lerp(startCam.x, endCam.x, u) + w * arcX;
-  const y = lerp(startCam.y, endCam.y, u);
-  const z = lerp(startCam.z, endCam.z, u) + w * arcZ;
-  const lx = lerp(startLook.x, endLook.x, u);
-  const ly = lerp(startLook.y, endLook.y, u);
-  const lz = lerp(startLook.z, endLook.z, u);
-  const dx = lx - x;
-  const dz = lz - z;
-  const distXZ = Math.max(1, Math.hypot(dx, dz));
-  const yaw = normAngle(Math.atan2(dx, -dz) * 180 / Math.PI);
-  const pitch = Math.max(-14, Math.min(14, Math.atan2(ly - y, distXZ) * 180 / Math.PI));
-  const zoom = lerp(startZoom, getRestZoom(), smootherstep(u));
-  return { x, y, z, yaw, pitch, zoom };
+let depthEls = [];
+
+function fadeByDepth() {
+  const push = (curCam.zoom - 1) * 420;
+  for (const d of depthEls) {
+    const depth = curCam.z - d.z - push;
+    const op = Math.round(Math.max(0, Math.min(1, (depth - 30) / 180, (2600 - depth) / 1500)) * 50) / 50;
+    if (op === d.op) continue;
+    d.op = op;
+    d.el.style.opacity = op;
+    d.el.style.visibility = op ? 'visible' : 'hidden';
+  }
 }
 
-const FLYBY_MODES = [
-  {
-    name: '파노라마 패닝',
-    dur: 4200,
-    eval: (u, end, s0) => evalGazeFlyby(
-      u,
-      { x: 320, y: -85, z: 1350 },
-      { x: -120, y: -20, z: -1200 },
-      end,
-      { x: s0.x, y: s0.y, z: s0.z },
-      0.62, 140, -650
-    )
-  },
-  {
-    name: '스카이뷰 패닝',
-    dur: 4300,
-    eval: (u, end, s0) => evalGazeFlyby(
-      u,
-      { x: 220, y: -165, z: 1400 },
-      { x: -80, y: 60, z: -700 },
-      end,
-      { x: s0.x, y: s0.y, z: s0.z },
-      0.58, 120, -750
-    )
-  },
-  {
-    name: '로우앵글 패닝',
-    dur: 4200,
-    eval: (u, end, s0) => evalGazeFlyby(
-      u,
-      { x: 300, y: 45, z: 1300 },
-      { x: -150, y: -90, z: -1000 },
-      end,
-      { x: s0.x, y: s0.y, z: s0.z },
-      0.64, 100, -550
-    )
-  },
-  {
-    name: '와이드 아크 패닝',
-    dur: 4300,
-    eval: (u, end, s0) => evalGazeFlyby(
-      u,
-      { x: 460, y: -55, z: 900 },
-      { x: -300, y: -20, z: -1100 },
-      end,
-      { x: s0.x, y: s0.y, z: s0.z },
-      0.62, 160, -500
-    )
-  }
-];
+const ease01 = t => smootherstep(Math.max(0, Math.min(1, t)));
+const REST_CARD = 1.15;
 
-function startOpeningFlyby(modeIdx = 0) {
+const OPENING = {
+  dur: 7000,
+  eval: (raw, end) => {
+    const a = ease01(raw / 0.38);
+    const b = ease01((raw - 0.55) / 0.45);
+    return {
+      x: lerp(0, end.x, b),
+      y: -10,
+      z: lerp(lerp(2400, VIEW_DIST, a), end.z, b),
+      yaw: 0,
+      pitch: 0,
+      zoom: lerp(lerp(0.9, REST_CARD, a), end.zoom, b)
+    };
+  }
+};
+
+function startOpeningFlyby() {
   stopAutoScroll();
   camAnim = null;
   hideFlat();
   const s0 = picked[0];
-  const rad = s0.wallRot * Math.PI / 180;
-  const end = {
-    x: s0.x + VIEW_DIST * Math.sin(rad),
-    y: s0.y,
-    z: s0.z + VIEW_DIST * Math.cos(rad),
-    yaw: normAngle(-s0.wallRot),
-    zoom: getRestZoom()
-  };
-  const mode = FLYBY_MODES[modeIdx % FLYBY_MODES.length];
-  const p0 = mode.eval(0, end, s0);
-  Object.assign(curCam, p0);
-  flybyAnim = { startTime: performance.now(), dur: mode.dur, mode, end, s0 };
+  const end = { x: s0.x, y: s0.y, z: s0.z + VIEW_DIST, yaw: 0, zoom: getRestZoom() };
+  Object.assign(curCam, OPENING.eval(0, end));
+  flybyAnim = { startTime: performance.now(), dur: OPENING.dur, mode: OPENING, end, s0 };
   unmountOtherFrames(new Set());
   document.querySelectorAll('.art-slot').forEach(el => el.classList.remove('active'));
-  $('#counter').innerHTML = `<b>PlayRoom</b> · ${mode.name}`;
-  $('#tourPill').textContent = `🏆 PlayRoom 전시실 둘러보기 · ${mode.name}`;
+  $('#counter').innerHTML = '<b>PlayRoom</b>';
+  $('#tourPill').textContent = '🏆 AFPK 영 플래너 챌린지 2026';
+}
+
+function goToEnding() {
+  stopAutoScroll();
+  hideFlat();
+  flybyAnim = null;
+  camAnim = {
+    startTime: performance.now(),
+    dur: 2600,
+    from: { ...curCam },
+    to: { x: 0, y: -10, z: END_Z + VIEW_DIST, yaw: 0, pitch: 0, zoom: REST_CARD },
+    onDone: () => {
+      Object.assign(tgtCam, { x: 0, y: -10, z: END_Z + VIEW_DIST, yaw: 0, pitch: 0, zoom: REST_CARD });
+      pauseTimer = setTimeout(() => {
+        if (!autoPlay) return;
+        loopCount++;
+        startOpeningFlyby();
+      }, 4000);
+    }
+  };
+  $('#tourPill').textContent = 'AFPK 영 플래너 챌린지 2026';
 }
 
 function findScrollableInIframe(iframe) {
@@ -1237,8 +1160,7 @@ function advanceNext() {
   if (idx + 1 < picked.length) {
     goToSlot(idx + 1);
   } else {
-    loopCount++;
-    startOpeningFlyby(loopCount);
+    goToEnding();
   }
 }
 
@@ -1264,11 +1186,10 @@ function goToSlot(nextIdx) {
   tgtCam.x = endX; tgtCam.y = endY; tgtCam.z = endZ; tgtCam.yaw = endYaw; tgtCam.pitch = 0; tgtCam.zoom = restZoom;
 
   const dist = Math.hypot(endX - curCam.x, endZ - curCam.z);
-  const dur = Math.min(2300, Math.max(1300, 950 + dist * 0.85));
+  const dur = Math.min(3200, Math.max(1800, 900 + dist * 0.8));
   camAnim = {
     startTime: performance.now(),
     dur,
-    targetArt: { x: s.x, z: s.z },
     from: { ...curCam },
     to: { x: endX, y: endY, z: endZ, yaw: endYaw, pitch: 0, zoom: restZoom },
     onDone: () => { showFlat(idx); startSlowScroll(idx); }
@@ -1295,8 +1216,7 @@ function tick(now) {
   if (flybyAnim) {
     const raw = Math.min(1, (now - flybyAnim.startTime) / flybyAnim.dur);
     if (raw > 0.45) mountSlotFrame(0);
-    const u = easeInOutSine(raw);
-    const pos = flybyAnim.mode.eval(u, flybyAnim.end, flybyAnim.s0);
+    const pos = flybyAnim.mode.eval(raw, flybyAnim.end, flybyAnim.s0);
     Object.assign(curCam, pos);
     if (raw >= 1) {
       const end = flybyAnim.end;
@@ -1313,29 +1233,10 @@ function tick(now) {
     }
   } else if (camAnim) {
     const raw = Math.min(1, (now - camAnim.startTime) / camAnim.dur);
-    const { from, to, targetArt } = camAnim;
-    const zOut = raw < 0.32 ? 1 - smootherstep(raw / 0.32) : 0;
-    const zIn = raw > 0.65 ? smootherstep((raw - 0.65) / 0.35) : 0;
-    const travelRaw = Math.max(0, Math.min(1, (raw - 0.18) / 0.66));
-    const travel = smootherstep(travelRaw);
-    const u = easeInOutSine(raw);
-    const walkEnv = Math.sin(Math.PI * travelRaw);
-    const steps = Math.max(4, Math.round(camAnim.dur / 480));
-    const stride = travelRaw * Math.PI * steps;
-    const bobY = Math.abs(Math.sin(stride)) * -7.5 * walkEnv;
-    const swayX = Math.sin(stride * 0.5) * 6.0 * walkEnv;
-
-    curCam.x = lerp(from.x, to.x, travel) + swayX;
-    curCam.y = lerp(from.y, to.y, u) + bobY;
-    curCam.z = lerp(from.z, to.z, travel);
-
-    const aimYaw = normAngle(Math.atan2(targetArt.x - curCam.x, -(targetArt.z - curCam.z)) * 180 / Math.PI);
-    const settleT = raw > 0.65 ? smootherstep((raw - 0.65) / 0.35) : 0;
-    const desiredYaw = lerpAngle(aimYaw, to.yaw, settleT);
-    const yawStep = 1 - Math.exp(-8.5 * dt);
-    curCam.yaw = raw > 0.96 ? lerpAngle(curCam.yaw, to.yaw, (raw - 0.96) / 0.04) : curCam.yaw + normAngle(desiredYaw - curCam.yaw) * yawStep;
-    curCam.pitch = lerp(from.pitch, 0, u) - walkEnv * 1.8;
-    curCam.zoom = WALK_ZOOM + (from.zoom - WALK_ZOOM) * zOut + (to.zoom - WALK_ZOOM) * zIn;
+    const { from, to } = camAnim;
+    const travel = smootherstep(raw);
+    for (const key of ['x', 'y', 'z', 'pitch', 'zoom']) curCam[key] = lerp(from[key], to[key], travel);
+    curCam.yaw = lerpAngle(from.yaw, to.yaw, travel);
 
     if (raw >= 1) {
       curCam.yaw = to.yaw;
@@ -1358,6 +1259,7 @@ function tick(now) {
     `translate3d(0px, 0px, ${camScreenZ.toFixed(1)}px) ` +
     `rotateX(${curCam.pitch.toFixed(2)}deg) rotateY(${curCam.yaw.toFixed(2)}deg) ` +
     `translate3d(${-curCam.x.toFixed(1)}px, ${-curCam.y.toFixed(1)}px, ${-curCam.z.toFixed(1)}px)`;
+  fadeByDepth();
   if (tf !== lastWorldTransform) {
     lastWorldTransform = tf;
     worldEl.style.transform = tf;
