@@ -561,6 +561,8 @@
   @keyframes cardIn { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
   .art-slot.title-card .frame-box { left: -720px; top: -405px; width: 1440px; height: 810px; padding: 36px; border-width: 12px; border-radius: 54px; transform: scale(.3333); }
   .art-slot.title-card .frame-inner img { width: 100%; height: 100%; object-fit: cover !important; }
+  .bgm-credit { position: fixed; right: 8px; bottom: 4px; z-index: 70; font-size: 10px; color: #5b6685; background: rgba(255, 255, 255, 0.85); border-radius: 6px; padding: 1px 6px; }
+  .bgm-credit a { color: inherit; }
 </style>
 </head>
 <body>
@@ -583,6 +585,8 @@
   <div class="info-card" id="infoCard" hidden></div>
   <div class="tour-pill" id="tourPill">입장 중...</div>
 </div>
+
+<div class="bgm-credit">♪ Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
 
 <audio id="bgm" preload="auto"></audio>
 
@@ -1436,7 +1440,7 @@ bgm.volume = 0.4;
 let bgmQueue = [], bgmTrack = 0;
 function bgmNext() {
   if (!bgmQueue.length) {
-    bgmQueue = [1, 2, 3];
+    bgmQueue = [1, 2, 3, 4, 5];
     for (let i = bgmQueue.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [bgmQueue[i], bgmQueue[j]] = [bgmQueue[j], bgmQueue[i]];
@@ -1444,7 +1448,7 @@ function bgmNext() {
     if (bgmQueue[0] === bgmTrack) bgmQueue.push(bgmQueue.shift());
   }
   bgmTrack = bgmQueue.shift();
-  bgm.src = `bgm/0${bgmTrack}.mp3?v=jazz`;
+  bgm.src = `bgm/0${bgmTrack}.mp3?v=trio`;
 }
 bgmNext();
 bgm.addEventListener('ended', () => { bgmNext(); bgmPlay(); });
