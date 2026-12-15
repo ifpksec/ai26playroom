@@ -779,20 +779,11 @@ const NAV_SCROLLERS = { '055': '#main', '273': 'main.kb-scroll' };
 const NAV_FOCUS = { '194': 'button[data-k]' };
 const NAV_STEPS = { '230': ['아버지 조기 퇴직', '은행 LTV 60%로 강화', '집값 연 4% 상승', '주담대 금리 5.5%', '이직 연봉 4,200', '미래적금 우대금리 미충족']
   .map((name, k) => [name, '#reset', `[data-preset="${k}"]`, '#commit']), '145': [
-  ['예비 진단', '#backBtn', '#mQuick'],
-  ['같이 사려면', '#backBtn', '#mCouple'],
-  ['생애 설계 · 소득·자산', '#backBtn', '#mFull', '#demoBtn', '.ps[data-s="1"]'],
-  ['생애 설계 · 결혼', '.ps[data-s="2"]'],
-  ['생애 설계 · 매물', '.ps[data-s="3"]'],
-  ['생애 설계 · 성향', '.ps[data-s="4"]'],
-  ['생애 설계 · 현금흐름', '.ps[data-s="5"]'],
-  ['결과 · 종합 평가', '#nextB', 'button[data-p="pScore"]'],
+  ['결과 · 종합 평가', '#backBtn', '#mFull', '#demoBtn', '.ps[data-s="5"]', '#nextB', 'button[data-p="pScore"]'],
   ['결과 · 매물 비교', 'button[data-p="pProps"]'],
   ['결과 · 결혼·증여·대출', 'button[data-p="pCombo"]'],
   ['결과 · 저축률', 'button[data-p="pSave"]'],
-  ['결과 · 그래프', 'button[data-p="pChart"]'],
-  ['투자 설계', '#backBtn', '#mInvest'],
-  ['규정·법령 확인', '#backBtn', '#mLaw']
+  ['결과 · 그래프', 'button[data-p="pChart"]']
 ] };
 
 function navEntries(doc, n, selector) {
