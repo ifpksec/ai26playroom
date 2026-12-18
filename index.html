@@ -863,7 +863,7 @@ function runNavTour(slotIdx, iframe, selector) {
       }
       se.scrollTop = 0;
       const max = Math.max(0, se.scrollHeight - se.clientHeight);
-      const dur = max > 20 ? NAV_DUR[n] || Math.min(6000, Math.max(1200, max * 1.8)) : 900;
+      const dur = max > 20 ? (NAV_DUR[n] || Math.min(6000, Math.max(1200, max * 1.8))) * (SCROLL_SLOW[n] || 1) : 900;
       const t0 = performance.now();
       const step = now => {
         if (!alive()) return;
