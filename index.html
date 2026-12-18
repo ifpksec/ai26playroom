@@ -820,7 +820,7 @@ flatEl.addEventListener('click', e => {
 const NAV_TOURS = { '126': '#steps button[data-act="go"]', '068': '#path button', '055': '#nav a', '164': 'nav[role="tablist"] button', '080': 'nav.tabs button', '273': 'nav.kb-nav button', '194': 'button[data-k]', '230': '[data-preset]' };
 const NAV_SCROLLERS = { '055': '#main', '273': 'main.kb-scroll' };
 const NAV_FOCUS = { '194': 'button[data-k]' };
-const SCROLL_SLOW = { '237': 1.5, '158': 1.5 };
+const SCROLL_SLOW = { '237': 1.5, '158': 1.5, '068': 1.5 };
 const NAV_DUR = { '230': 12000 };
 const NAV_STEPS = { '230': ['아버지 조기 퇴직', '은행 LTV 60%로 강화', '집값 연 4% 상승', '주담대 금리 5.5%', '이직 연봉 4,200', '미래적금 우대금리 미충족']
   .slice(0, 1).map((name, k) => [name, '#reset', `[data-preset="${k}"]`, '#commit']), };
@@ -1320,15 +1320,16 @@ function hideInfoCard() {
 function showInfoCard(done) {
   stopAutoScroll();
   hideFlat();
-  if (!cardDeck.length) cardDeck = INFO_CARDS.slice().sort(() => Math.random() - 0.5);
+  if (!cardDeck.length) cardDeck = INFO_CARDS.slice();
   const card = cardDeck.shift();
+  const cardNo = INFO_CARDS.indexOf(card) + 1;
   const tiles = card.tiles
     ? `<div class="tiles">${card.tiles.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`
     : '';
   const groups = card.groups
     ? `<div class="charts">${card.groups.map(g => `<section><h3>${esc(g.h)}</h3>${g.bars.map(([l, v, text], k) => `<div class="bar"><span>${esc(l)}</span><i><u style="width:${v}%;animation-delay:${.5 + k * .1}s"></u></i><b>${esc(text)}</b></div>`).join('')}</section>`).join('')}</div>`
     : '';
-  infoEl.innerHTML = `<article><h2>${esc(card.t)}</h2><p class="lead">${esc(card.lead)}</p>${tiles}${groups}<p class="foot">${esc(card.foot)}</p></article>`;
+  infoEl.innerHTML = `<article><h2>${cardNo}. ${esc(card.t)}</h2><p class="lead">${esc(card.lead)}</p>${tiles}${groups}<p class="foot">${esc(card.foot)}</p></article>`;
   infoEl.hidden = false;
   $('#tourPill').textContent = 'AFPK 영 플래너 챌린지 2026';
   cardDone = done;
