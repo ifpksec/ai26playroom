@@ -898,7 +898,7 @@ function buildGalleryAll18(shuffle = false) {
         </div>
       </div>
     </div>`;
-  const roomHtml = card(0, 'title.jpg', 'AFPK 영 플래너 챌린지 2026', 'title-card') + card(END_Z, 'end.jpg', '제2회 AFPK 영 플래너 챌린지로 다시 돌아옵니다', 'title-card');
+  const roomHtml = card(0, 'title.jpg', 'AFPK 영 플래너 챌린지 2026', 'title-card');
 
   const slotsHtml = picked.map(s => {
     const { w, i, x, y, z, wallRot } = s;
@@ -1356,7 +1356,10 @@ function goNext() {
   if (idx + 1 < picked.length) {
     goToSlot(idx + 1);
   } else {
-    goToEnding();
+    stopAutoScroll();
+    hideFlat();
+    loopCount++;
+    startOpeningFlyby();
   }
 }
 
