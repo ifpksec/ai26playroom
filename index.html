@@ -674,6 +674,7 @@ function makePedestalCube(cx, cz, w, h, d) {
   `;
 }
 
+const HOLD_MS = { '426': 4000 };
 const FIXED_MS = { '068': 27000, '158': 27000, '237': 27000 };
 
 function sweepScroll(slotIdx, el, ms, done) {
@@ -1317,17 +1318,18 @@ function startSlowScroll(slotIdx) {
 
     $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
 
-    const t0 = performance.now();
+    const holdMs = HOLD_MS[s.w.n] || 0;
+    const t0 = performance.now() + holdMs;
     const step = now => {
       if (!playing() || idx !== slotIdx) return;
-      const p = Math.min(1, (now - t0) / scrollDur);
+      const p = Math.max(0, Math.min(1, (now - t0) / scrollDur));
       if (targetEl && maxNow() > 40) targetEl.scrollTop = maxNow() * easeInOutSine(p);
       if (p < 1) {
         scrollRaf = requestAnimationFrame(step);
       } else {
         pauseTimer = setTimeout(() => {
           if (playing() && idx === slotIdx) advanceNext();
-        }, 1200);
+        }, holdMs || 1200);
       }
     };
     scrollRaf = requestAnimationFrame(step);
