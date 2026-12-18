@@ -674,6 +674,40 @@ function makePedestalCube(cx, cz, w, h, d) {
   `;
 }
 
+const FIXED_MS = { '068': 27000 };
+
+function sweepScroll(slotIdx, el, ms, done) {
+  const alive = () => playing() && idx === slotIdx;
+  const maxNow = () => Math.max(0, el.scrollHeight - el.clientHeight);
+  const pts = [0, .2, .4, .6, .8, 1];
+  const n = pts.length - 1;
+  const w = Array.from({ length: n }, (_, i) => (i % 2 ? 1.6 : .4));
+  const sum = w.reduce((a, b) => a + b, 0);
+  const hold = 900;
+  const run = ms - hold;
+  const ends = [];
+  let acc = 0;
+  w.forEach(x => { acc += x / sum * run; ends.push(acc); });
+  el.style.scrollBehavior = 'auto';
+  const t0 = performance.now();
+  const step = now => {
+    if (!alive()) return;
+    const t = now - t0;
+    if (t >= run) {
+      el.scrollTop = maxNow();
+      pauseTimer = setTimeout(() => { if (alive()) done(); }, hold);
+      return;
+    }
+    let i = 0;
+    while (i < n - 1 && t > ends[i]) i++;
+    const a = i ? ends[i - 1] : 0;
+    const f = (t - a) / (ends[i] - a);
+    el.scrollTop = (pts[i] + (pts[i + 1] - pts[i]) * f) * maxNow();
+    scrollRaf = requestAnimationFrame(step);
+  };
+  scrollRaf = requestAnimationFrame(step);
+}
+
 function stopAutoScroll() {
   if (cardTimer) hideInfoCard();
   if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; }
@@ -820,7 +854,7 @@ flatEl.addEventListener('click', e => {
 const NAV_TOURS = { '126': '#steps button[data-act="go"]', '055': '#nav a', '164': 'nav[role="tablist"] button', '080': 'nav.tabs button', '273': 'nav.kb-nav button', '194': 'button[data-k]', '230': '[data-preset]' };
 const NAV_SCROLLERS = { '055': '#main', '273': 'main.kb-scroll' };
 const NAV_FOCUS = { '194': 'button[data-k]' };
-const SCROLL_SLOW = { '237': 1.5, '158': 1.5, '068': 1.5 };
+const SCROLL_SLOW = { '237': 1.5, '158': 1.5 };
 const NAV_DUR = { '230': 12000 };
 const NAV_STEPS = { '230': ['아버지 조기 퇴직', '은행 LTV 60%로 강화', '집값 연 4% 상승', '주담대 금리 5.5%', '이직 연봉 4,200', '미래적금 우대금리 미충족']
   .slice(0, 1).map((name, k) => [name, '#reset', `[data-preset="${k}"]`, '#commit']), };
@@ -1273,6 +1307,11 @@ function startSlowScroll(slotIdx) {
     const targetEl = imgBox || (iframe ? findScrollableInIframe(iframe) : null);
     if (targetEl) targetEl.scrollTop = 0;
     const maxNow = () => targetEl ? Math.max(0, targetEl.scrollHeight - targetEl.clientHeight) : 0;
+    if (FIXED_MS[s.w.n] && targetEl) {
+      $('#tourPill').textContent = `${slotIdx + 1}/${picked.length} 관람 중 · ${s.w.team || s.w.rep} (자동 스크롤)`;
+      sweepScroll(slotIdx, targetEl, FIXED_MS[s.w.n], () => advanceNext());
+      return;
+    }
     const max0 = maxNow();
     const scrollDur = (max0 > 40 ? Math.min(60000, Math.max(2600, max0 * 3.0)) : 2400) * (SCROLL_SLOW[s.w.n] || 1);
 
